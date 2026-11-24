@@ -2,8 +2,6 @@
 
 namespace WPPayVendor\WPDesk\Tracker;
 
-use WPPayVendor\WPDesk\PluginBuilder\Plugin\HookableCollection;
-use WPPayVendor\WPDesk\PluginBuilder\Plugin\HookableParent;
 class OptInOptOut implements HookableCollection
 {
     use HookableParent;

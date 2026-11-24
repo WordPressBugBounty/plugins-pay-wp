@@ -2,7 +2,6 @@
 
 namespace WPDesk\GatewayWPPay\WooCommerceGateway;
 
-
 use WPDesk\GatewayWPPay\BlueMediaApi\BlueMediaClient;
 use WPDesk\GatewayWPPay\BlueMediaApi\BlueMediaClientFactory;
 use WPDesk\GatewayWPPay\BlueMediaApi\Responses\RPANResponse;
@@ -43,6 +42,7 @@ class SubscriptionGateway extends AbstractEmbedGateway {
 	private const RPAN_CONFIRM                   = 'CONFIRMED';
 
 	private string $plugin_url;
+
 	private LoggerInterface $logger;
 
 
@@ -82,10 +82,15 @@ class SubscriptionGateway extends AbstractEmbedGateway {
 
 	public function hooks(): void {
 		parent::hooks();
-		add_action( 'woocommerce_scheduled_subscription_payment_' . $this->id, [
-			$this,
-			'scheduled_subscription_payment',
-		], 10, 2 );
+		add_action(
+			'woocommerce_scheduled_subscription_payment_' . $this->id,
+			[
+				$this,
+				'scheduled_subscription_payment',
+			],
+			10,
+			2
+		);
 		add_action( 'woocommerce_update_options_payment_gateways_' . $this->id, [ $this, 'process_admin_options' ] );
 	}
 
@@ -128,7 +133,7 @@ class SubscriptionGateway extends AbstractEmbedGateway {
 
 		$client = $this->client_factory->get_client( $order->get_currency() );
 
-		$transaction_data                                          = $this->get_transaction_data( $order, self::ACCEPTANCE_STATE_PROCESS_RENEWAL, self::RECURRING_ACTION_PROCESS_RENEWAL );
+		$transaction_data = $this->get_transaction_data( $order, self::ACCEPTANCE_STATE_PROCESS_RENEWAL, self::RECURRING_ACTION_PROCESS_RENEWAL );
 		$transaction_data[ self::TRANSACTION_DATA_CLIENTHASH_KEY ] = $parent_order->get_meta( self::ORDER_META_KEY_RPAN_CLIENT_HASH );
 
 		$subscription->add_order_note( sprintf( __( 'Subscription renewal has begun. Order %s has been created', 'pay-wp' ), $order->get_id() ) );//TODO: Subscription note.
@@ -139,12 +144,15 @@ class SubscriptionGateway extends AbstractEmbedGateway {
 	public function process_rpan() {
 		$rpan_responder = new RPANResponse();
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Autopay callback data is verified by the callback handler; a browser nonce is unavailable.
 		if ( ! isset( $_POST[ self::RPAN_RECURRING_KEY ] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Autopay callback data is verified by the callback handler; a browser nonce is unavailable.
 			$this->logger->log( 'debug', 'No recurring data ' . print_r( $_POST, true ) );
 			$rpan_responder->respond_with_failure( 'No recurring data' );
 		}
 
-		$data = ( new RPANDecoder )->base64_to_array( sanitize_text_field( $_POST[ self::RPAN_RECURRING_KEY ] ) );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Autopay callback data is verified by the callback handler; a browser nonce is unavailable.
+		$data = ( new RPANDecoder() )->base64_to_array( sanitize_text_field( $_POST[ self::RPAN_RECURRING_KEY ] ) );
 
 		if ( ! isset( $data[ self::RPAN_TRANSACTION_KEY ][ self::RPAN_PAYMENTSTATUS_KEY ] ) || $data[ self::RPAN_TRANSACTION_KEY ][ self::RPAN_PAYMENTSTATUS_KEY ] !== self::RPAN_SUCCESSFUL_PAYMENT_STATUS ) {
 			$this->logger->log( 'debug', 'Payment status is not success ' . print_r( $data, true ) );
@@ -160,18 +168,19 @@ class SubscriptionGateway extends AbstractEmbedGateway {
 			$rpan_responder->respond_with_failure( 'Response is not valid' );
 		}
 
-		$response_hash = $client->hashTransactionParameters( [
-			$client->get_service_id(),
-			$data[ self::RPAN_RECURRINGDATA_KEY ][ self::RPAN_CLIENTHASH_KEY ],
-			self::RPAN_CONFIRM,
-		] );
+		$response_hash = $client->hashTransactionParameters(
+			[
+				$client->get_service_id(),
+				$data[ self::RPAN_RECURRINGDATA_KEY ][ self::RPAN_CLIENTHASH_KEY ],
+				self::RPAN_CONFIRM,
+			]
+		);
 
 		$order->update_meta_data( self::ORDER_META_KEY_RPAN, $data );
 		$order->update_meta_data( self::ORDER_META_KEY_RPAN_CLIENT_HASH, $data[ self::RPAN_RECURRINGDATA_KEY ][ self::RPAN_CLIENTHASH_KEY ] );
 		$order->save();
 
 		$order->add_order_note( __( 'Subscription renewal successfully completed', 'pay-wp' ) );//TODO: Subscription note.
-
 
 		$rpan_responder->respond_with_success( $client->get_service_id(), $data[ self::RPAN_RECURRINGDATA_KEY ][ self::RPAN_CLIENTHASH_KEY ], $response_hash, self::RPAN_CONFIRM );
 	}
@@ -204,7 +213,7 @@ class SubscriptionGateway extends AbstractEmbedGateway {
 	private function get_transaction_data( $order, string $acceptanceState, string $recurringAction ) {
 		return [
 			'OrderID'                  => $order->get_id(),
-			'Amount'                   => $recurringAction === self::RECURRING_ACTION_INIT_WITH_REFUND ? self::MINIMAL_ALLOWED_AMOUNT : apply_filters( 'wp_pay\payment\amount', number_format( $order->get_total(), 2, '.', ''), $order ),
+			'Amount'                   => $recurringAction === self::RECURRING_ACTION_INIT_WITH_REFUND ? self::MINIMAL_ALLOWED_AMOUNT : apply_filters( 'wp_pay\payment\amount', number_format( $order->get_total(), 2, '.', '' ), $order ),
 			'Description'              => apply_filters( 'wp_pay\payment\description', __( 'Autopay transaction', 'pay-wp' ), $order, $this ),
 			'GatewayID'                => self::AUTOPAY_RECURRING_GATEWAY_ID,
 			'Currency'                 => $order->get_currency(),

@@ -3,6 +3,7 @@
 namespace WPDesk\GatewayWPPay\BlueMediaApi\Dto;
 
 class TransactionRefundResponse extends AbstractDto {
+
 	/**
 	 * Identyfikator Serwisu Partnera; pochodzi z żądania metody.
 	 *
@@ -33,9 +34,9 @@ class TransactionRefundResponse extends AbstractDto {
 	 * @param string $hash
 	 */
 	public function __construct( string $serviceID, string $messageID, string $hash ) {
-		$this->serviceID   = $serviceID;
-		$this->messageID   = $messageID;
-		$this->hash        = $hash;
+		$this->serviceID = $serviceID;
+		$this->messageID = $messageID;
+		$this->hash      = $hash;
 	}
 
 	/**

@@ -124,7 +124,7 @@ final class Itn extends AbstractValueObject implements SerializableInterface, Ha
     }
     public function isHashPresent(): bool
     {
-        return $this->hash !== null;
+        return isset($this->hash);
     }
     /**
      * @return string

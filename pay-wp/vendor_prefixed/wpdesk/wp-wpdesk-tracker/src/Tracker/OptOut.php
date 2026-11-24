@@ -3,7 +3,6 @@
 namespace WPPayVendor\WPDesk\Tracker;
 
 use WPPayVendor\WPDesk\Notice\Notice;
-use WPPayVendor\WPDesk\PluginBuilder\Plugin\Hookable;
 class OptOut implements Hookable
 {
     /**

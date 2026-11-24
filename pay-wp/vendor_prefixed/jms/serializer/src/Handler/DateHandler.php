@@ -46,7 +46,7 @@ final class DateHandler implements SubscribingHandlerInterface
         foreach (['json', 'xml'] as $format) {
             foreach ($types as $type) {
                 $methods[] = ['type' => $type, 'direction' => GraphNavigatorInterface::DIRECTION_DESERIALIZATION, 'format' => $format];
-                $methods[] = ['type' => $type, 'format' => $format, 'direction' => GraphNavigatorInterface::DIRECTION_SERIALIZATION, 'method' => 'serialize' . $type];
+                $methods[] = ['type' => $type, 'format' => $format, 'direction' => GraphNavigatorInterface::DIRECTION_SERIALIZATION, 'method' => 'serialize' . str_replace('\\', '', $type)];
             }
             $methods[] = ['type' => \DateTimeInterface::class, 'direction' => GraphNavigatorInterface::DIRECTION_DESERIALIZATION, 'format' => $format, 'method' => 'deserializeDateTimeFrom' . ucfirst($format)];
             $methods[] = ['type' => \DateTimeInterface::class, 'direction' => GraphNavigatorInterface::DIRECTION_SERIALIZATION, 'format' => $format, 'method' => 'serializeDateTimeInterface'];
@@ -296,7 +296,7 @@ final class DateHandler implements SubscribingHandlerInterface
         if (0 < $dateInterval->d) {
             $format .= $dateInterval->d . 'D';
         }
-        if (0 < $dateInterval->h || 0 < $dateInterval->i || 0 < $dateInterval->s) {
+        if (0 < $dateInterval->h || 0 < $dateInterval->i || 0 < $dateInterval->s || 0 < $dateInterval->f) {
             $format .= 'T';
         }
         if (0 < $dateInterval->h) {
@@ -305,7 +305,9 @@ final class DateHandler implements SubscribingHandlerInterface
         if (0 < $dateInterval->i) {
             $format .= $dateInterval->i . 'M';
         }
-        if (0 < $dateInterval->s) {
+        if (0 < $dateInterval->f) {
+            $format .= rtrim(rtrim(sprintf('%.6F', $dateInterval->s + $dateInterval->f), '0'), '.') . 'S';
+        } elseif (0 < $dateInterval->s) {
             $format .= $dateInterval->s . 'S';
         }
         if ('P' === $format) {

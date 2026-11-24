@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Autopay for WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Autopay for WooCommerce 2.3.2\n"
+"Project-Id-Version: Autopay for WooCommerce 2.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pay-wp\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-07T06:23:28+00:00\n"
+"POT-Creation-Date: 2026-11-23T13:53:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pay-wp\n"
@@ -26,7 +26,7 @@ msgstr ""
 
 #. Description of the plugin
 #: pay-wp.php:5
-#: src/WooCommerceGateway/StandardPaymentGateway.php:48
+#: src/WooCommerceGateway/StandardPaymentGateway.php:50
 msgid "Autopay online payments for WooCommerce. Pay quickly and securely with electronic transfer, BLIK, G-Pay, Apple Pay or credit card."
 msgstr ""
 
@@ -40,21 +40,27 @@ msgstr ""
 msgid "http://www.wpdesk.pl/sk/pay-wp-author"
 msgstr ""
 
-#: src/BlueMediaApi/BlueMediaClient.php:115
+#: src/BlueMediaApi/BlueMediaClient.php:121
 #, php-format
 msgid "The API responded with an error message: %s"
 msgstr ""
 
-#: src/BlueMediaApi/BlueMediaClient.php:381
+#: src/BlueMediaApi/BlueMediaClient.php:411
 msgid "Google Pay is unavailable. Please choose another payment method."
 msgstr ""
 
-#: src/BlueMediaApi/BlueMediaClient.php:391
-#: src/WooCommerceGateway/WalletGateway.php:356
-#: src/WooCommerceGateway/WalletGateway.php:364
+#: src/BlueMediaApi/BlueMediaClient.php:426
+#: src/WooCommerceGateway/WalletGateway.php:409
+#: src/WooCommerceGateway/WalletGateway.php:417
 #: assets-src/wallets/classic.js:102
 #: assets/js/wallets.js:1
 msgid "The payment status is unknown. Please contact the shop before trying again."
+msgstr ""
+
+#. translators: %s: currency code.
+#: src/BlueMediaApi/BlueMediaClientFactory.php:41
+#, php-format
+msgid "No valid credentials for currency %s"
 msgstr ""
 
 #: src/BlueMediaApi/Exception/InvalidHashException.php:9
@@ -66,9 +72,9 @@ msgstr ""
 msgid "Invalid payment data."
 msgstr ""
 
-#: src/Helpers/WalletPayment.php:29
-#: src/Helpers/WalletPayment.php:37
-#: src/WooCommerceGateway/WalletGateway.php:339
+#: src/Helpers/WalletPayment.php:30
+#: src/Helpers/WalletPayment.php:38
+#: src/WooCommerceGateway/WalletGateway.php:388
 #: assets-src/wallets/wallet.js:88
 #: assets-src/wallets/wallet.js:102
 #: assets-src/wallets/wallet.js:166
@@ -77,13 +83,13 @@ msgstr ""
 msgid "Please refresh the checkout and authorize the payment again."
 msgstr ""
 
-#: src/Helpers/WalletPayment.php:56
-#: src/Helpers/WalletPayment.php:62
+#: src/Helpers/WalletPayment.php:58
+#: src/Helpers/WalletPayment.php:64
 msgid "Invalid payment token. Please authorize the payment again."
 msgstr ""
 
-#: src/Helpers/WalletPayment.php:80
-#: src/WooCommerceGateway/WalletGateway.php:327
+#: src/Helpers/WalletPayment.php:82
+#: src/WooCommerceGateway/WalletGateway.php:371
 msgid "The previous payment is awaiting confirmation. Please contact the shop before trying again."
 msgstr ""
 
@@ -93,20 +99,20 @@ msgid ""
 "        based on WordPress and WooCommerce."
 msgstr ""
 
-#: src/views/registration_info.php:8
+#: src/views/registration_info.php:12
 msgid ""
 "Configuration will take you no more than a few minutes and will not cause any difficulties - even if you don't have one\n"
 "        technical preparation."
 msgstr ""
 
-#: src/views/registration_info.php:14
+#: src/views/registration_info.php:22
 msgid "At Autopay, you only pay a fixed commission on the transaction - no additional costs, no contracts and formalities."
 msgstr ""
 
-#: src/views/registration_info.php:18
+#: src/views/registration_info.php:26
 #: src/views/wppay-settings-pos.php:54
 #, php-format
-msgid "Don't have an Autopay account yet? %sGo to the registration form →%s"
+msgid "Don't have an Autopay account yet? %1$sGo to the registration form →%2$s"
 msgstr ""
 
 #: src/views/wppay-settings-payments.php:15
@@ -134,7 +140,7 @@ msgid "Default currency"
 msgstr ""
 
 #: src/views/wppay-settings-pos-item.php:4
-#: src/WooCommerceGateway/StandardPaymentGateway.php:82
+#: src/WooCommerceGateway/StandardPaymentGateway.php:84
 msgid "Test mode"
 msgstr ""
 
@@ -156,98 +162,101 @@ msgstr ""
 
 #: src/views/wppay-settings-pos.php:48
 #, php-format
-msgid "You will receive your credentials by email after registration or you will find them in the %sadministration panel%s."
-msgstr ""
-
-#: src/WooCommerceGateway/AbstractEmbedGateway.php:30
-#: src/WooCommerceGateway/StandardPaymentGateway.php:69
-msgid "Main settings"
+msgid "You will receive your credentials by email after registration or you will find them in the %1$sadministration panel%2$s."
 msgstr ""
 
 #: src/WooCommerceGateway/AbstractEmbedGateway.php:34
-#: src/WooCommerceGateway/StandardPaymentGateway.php:76
+#: src/WooCommerceGateway/StandardPaymentGateway.php:71
+msgid "Main settings"
+msgstr ""
+
+#: src/WooCommerceGateway/AbstractEmbedGateway.php:38
+#: src/WooCommerceGateway/StandardPaymentGateway.php:78
 msgid "Enable/Disable"
 msgstr ""
 
-#: src/WooCommerceGateway/AbstractEmbedGateway.php:36
+#: src/WooCommerceGateway/AbstractEmbedGateway.php:40
 msgid "Enable payments"
 msgstr ""
 
-#: src/WooCommerceGateway/AbstractEmbedGateway.php:40
-#: src/WooCommerceGateway/StandardPaymentGateway.php:90
+#: src/WooCommerceGateway/AbstractEmbedGateway.php:44
+#: src/WooCommerceGateway/StandardPaymentGateway.php:94
 msgid "Title"
 msgstr ""
 
-#: src/WooCommerceGateway/AbstractEmbedGateway.php:42
-#: src/WooCommerceGateway/StandardPaymentGateway.php:92
+#: src/WooCommerceGateway/AbstractEmbedGateway.php:46
+#: src/WooCommerceGateway/StandardPaymentGateway.php:96
 msgid "The name of the payment gateway that the customer sees when placing an order."
 msgstr ""
 
-#: src/WooCommerceGateway/AbstractEmbedGateway.php:47
-#: src/WooCommerceGateway/StandardPaymentGateway.php:97
+#: src/WooCommerceGateway/AbstractEmbedGateway.php:53
+#: src/WooCommerceGateway/StandardPaymentGateway.php:103
 msgid "Description of the payment gateway that the customer sees when placing an order."
 msgstr ""
 
-#: src/WooCommerceGateway/AbstractEmbedGateway.php:49
-#: src/WooCommerceGateway/StandardPaymentGateway.php:99
+#: src/WooCommerceGateway/AbstractEmbedGateway.php:57
+#: src/WooCommerceGateway/StandardPaymentGateway.php:107
 msgid "Autopay online payments. Pay by electronic transfer, traditional bank transfer or credit card."
 msgstr ""
 
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:32
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:35
 msgid "Autopay Quick Payments - BLIK"
 msgstr ""
 
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:33
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:36
 msgid "Autopay online payments - BLIK for WooCommerce. Pay directly from the order form, no redirects."
 msgstr ""
 
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:43
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:49
 msgid "BLIK - pay using code"
 msgstr ""
 
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:63
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:72
 msgid "Fill in BLIK code."
 msgstr ""
 
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:78
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:90
 msgid "Invalid BLIK code."
 msgstr ""
 
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:113
-msgid "Confirm the transaction on the mobile app."
-msgstr ""
-
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:126
-msgid "Something went wrong while processing your order. Please try again or contact us for help."
-msgstr ""
-
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:148
-#: src/WooCommerceGateway/CardEmbedGateway.php:81
-#: src/WooCommerceGateway/StandardPaymentGateway.php:265
-#: src/WooCommerceGateway/SubscriptionGateway.php:208
-#: src/WooCommerceGateway/WalletGateway.php:347
-msgid "Autopay transaction"
-msgstr ""
-
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:191
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:112
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:222
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:233
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:244
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:317
 msgid "Error while verifying BLIK status."
 msgstr ""
 
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:202
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:225
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:141
+msgid "Confirm the transaction on the mobile app."
+msgstr ""
+
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:156
+msgid "Something went wrong while processing your order. Please try again or contact us for help."
+msgstr ""
+
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:178
+#: src/WooCommerceGateway/CardEmbedGateway.php:96
+#: src/WooCommerceGateway/StandardPaymentGateway.php:301
+#: src/WooCommerceGateway/SubscriptionGateway.php:217
+#: src/WooCommerceGateway/WalletGateway.php:398
+msgid "Autopay transaction"
+msgstr ""
+
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:254
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:292
 msgid "The code has expired."
 msgstr ""
 
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:215
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:236
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:274
 msgid "Invalid code."
 msgstr ""
 
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:220
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:283
 msgid "The transaction has already been paid."
 msgstr ""
 
-#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:231
+#: src/WooCommerceGateway/BlikZeroEmbedGateway.php:302
 msgid "Confirm the code in your banking app."
 msgstr ""
 
@@ -259,61 +268,61 @@ msgstr ""
 msgid "Autopay Online Payments - Card Payment for WooCommerce. Pay directly from the order form, no redirects."
 msgstr ""
 
-#: src/WooCommerceGateway/CardEmbedGateway.php:35
-#: src/WooCommerceGateway/CardEmbedGateway.php:99
+#: src/WooCommerceGateway/CardEmbedGateway.php:38
+#: src/WooCommerceGateway/CardEmbedGateway.php:114
 msgid "Card payment"
 msgstr ""
 
-#: src/WooCommerceGateway/CardEmbedGateway.php:96
+#: src/WooCommerceGateway/CardEmbedGateway.php:111
 msgid "Card payment - Redirected to payment"
 msgstr ""
 
-#: src/WooCommerceGateway/CardEmbedGateway.php:114
+#: src/WooCommerceGateway/CardEmbedGateway.php:136
 msgid "Card was not authorized correctly."
 msgstr ""
 
-#: src/WooCommerceGateway/StandardPaymentGateway.php:47
-#: src/WooCommerceGateway/StandardPaymentGateway.php:56
+#: src/WooCommerceGateway/StandardPaymentGateway.php:49
+#: src/WooCommerceGateway/StandardPaymentGateway.php:58
 msgid "Autopay Quick Payments"
 msgstr ""
 
-#: src/WooCommerceGateway/StandardPaymentGateway.php:78
+#: src/WooCommerceGateway/StandardPaymentGateway.php:80
 msgid "Enable Autopay"
 msgstr ""
 
-#: src/WooCommerceGateway/StandardPaymentGateway.php:84
+#: src/WooCommerceGateway/StandardPaymentGateway.php:86
 msgid "Make test payments only"
 msgstr ""
 
-#: src/WooCommerceGateway/StandardPaymentGateway.php:85
+#: src/WooCommerceGateway/StandardPaymentGateway.php:87
 msgid "The ID and Hash Key for the test environment are different from the production data. To get the data for the test environment, please contact - dws@autopay.pl."
 msgstr ""
 
-#: src/WooCommerceGateway/StandardPaymentGateway.php:104
+#: src/WooCommerceGateway/StandardPaymentGateway.php:114
 msgid "Currency management"
 msgstr ""
 
-#: src/WooCommerceGateway/StandardPaymentGateway.php:175
+#: src/WooCommerceGateway/StandardPaymentGateway.php:200
 msgid "Override FAILURE status due to ITN message"
 msgstr ""
 
-#: src/WooCommerceGateway/StandardPaymentGateway.php:205
+#: src/WooCommerceGateway/StandardPaymentGateway.php:236
 msgid "Incorrect payment reference."
 msgstr ""
 
-#: src/WooCommerceGateway/StandardPaymentGateway.php:223
+#: src/WooCommerceGateway/StandardPaymentGateway.php:254
 msgid "Incorrect hash sent from BM"
 msgstr ""
 
-#: src/WooCommerceGateway/StandardPaymentGateway.php:231
+#: src/WooCommerceGateway/StandardPaymentGateway.php:262
 msgid "Redirected to payment"
 msgstr ""
 
-#: src/WooCommerceGateway/StandardPaymentGateway.php:250
+#: src/WooCommerceGateway/StandardPaymentGateway.php:281
 msgid "Thank you for placing your order. Click to make payment by using Autopay."
 msgstr ""
 
-#: src/WooCommerceGateway/StandardPaymentGateway.php:254
+#: src/WooCommerceGateway/StandardPaymentGateway.php:288
 msgid "The payment method was not configured correctly and is not available."
 msgstr ""
 
@@ -326,174 +335,174 @@ msgstr ""
 msgid "Autopay online payments for WooCommerce. Pay quickly and securely for subscriptions with credit card."
 msgstr ""
 
-#: src/WooCommerceGateway/SubscriptionGateway.php:112
+#: src/WooCommerceGateway/SubscriptionGateway.php:117
 msgid "An error occurred while processing the payment. Please try again. If the error persists, please contact support."
 msgstr ""
 
-#: src/WooCommerceGateway/SubscriptionGateway.php:114
+#: src/WooCommerceGateway/SubscriptionGateway.php:119
 #, php-format
 msgid "Reason: %s"
 msgstr ""
 
-#: src/WooCommerceGateway/SubscriptionGateway.php:134
+#: src/WooCommerceGateway/SubscriptionGateway.php:139
 #, php-format
 msgid "Subscription renewal has begun. Order %s has been created"
 msgstr ""
 
-#: src/WooCommerceGateway/SubscriptionGateway.php:173
+#: src/WooCommerceGateway/SubscriptionGateway.php:183
 msgid "Subscription renewal successfully completed"
 msgstr ""
 
-#: src/WooCommerceGateway/SubscriptionGateway.php:184
+#: src/WooCommerceGateway/SubscriptionGateway.php:193
 #, php-format
 msgid "Refund failed: %s"
 msgstr ""
 
-#: src/WooCommerceGateway/SubscriptionGateway.php:192
+#: src/WooCommerceGateway/SubscriptionGateway.php:201
 #, php-format
 msgid "Subscription for order %s not found"
 msgstr ""
 
-#: src/WooCommerceGateway/SubscriptionGateway.php:198
+#: src/WooCommerceGateway/SubscriptionGateway.php:207
 msgid "Subscription cancelled. Order has been refunded."
 msgstr ""
 
-#: src/WooCommerceGateway/SubscriptionGateway.php:199
+#: src/WooCommerceGateway/SubscriptionGateway.php:208
 #, php-format
 msgid "Subscription %s cancelled"
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:24
+#: src/WooCommerceGateway/WalletGateway.php:25
 msgid "Digital wallet payments through Autopay. Requires HTTPS and activation in Autopay."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:30
+#: src/WooCommerceGateway/WalletGateway.php:31
 #, php-format
 msgid "Pay securely with %s via Autopay."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:33
+#: src/WooCommerceGateway/WalletGateway.php:35
 msgid "Payment mode"
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:34
+#: src/WooCommerceGateway/WalletGateway.php:36
 msgid "Redirect to Apple Pay in Autopay"
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:35
+#: src/WooCommerceGateway/WalletGateway.php:38
 msgid "Authorize the payment on the Autopay page with only Apple Pay available. Merchant ID, certificates and domain verification are not required in this mode."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:38
+#: src/WooCommerceGateway/WalletGateway.php:42
 msgid "Apple merchant ID"
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:39
+#: src/WooCommerceGateway/WalletGateway.php:43
 msgid "One configuration is used for both test and production. After changing the Autopay environment, update these fields if the new environment requires different Apple Pay credentials."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:42
+#: src/WooCommerceGateway/WalletGateway.php:47
 msgid "Merchant identity certificate (PEM path)"
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:43
+#: src/WooCommerceGateway/WalletGateway.php:48
 msgid "Absolute server path outside the public web directory. Use a PEM merchant identity certificate, not the payment processing certificate."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:45
+#: src/WooCommerceGateway/WalletGateway.php:52
 msgid "Merchant identity private key (PEM path)"
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:47
+#: src/WooCommerceGateway/WalletGateway.php:56
 msgid "Apple Pay domain verification file"
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:48
+#: src/WooCommerceGateway/WalletGateway.php:57
 msgid "Upload the domain association file from Apple for this environment. Register your domain with Apple and provide Autopay with the payment processing certificate generated from its CSR."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:52
+#: src/WooCommerceGateway/WalletGateway.php:62
 msgid "Google merchant ID"
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:53
+#: src/WooCommerceGateway/WalletGateway.php:64
 msgid "Optional Merchant ID from Google Pay & Wallet Console. Used only in production for your own Google Pay account with an approved shop domain. Leave empty to use the merchant configuration supplied by Autopay. Not required or sent in test mode. This is not the Autopay ServiceID or AcceptorID."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:55
+#: src/WooCommerceGateway/WalletGateway.php:66
 msgid "Google Pay requires an active Autopay channel and merchant configuration for the checkout domain. Configuration errors are recorded in WooCommerce → Status → Logs (source: pay-wp)."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:126
+#: src/WooCommerceGateway/WalletGateway.php:140
 msgid "Apple Pay certificates must be readable files outside the public web directory."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:219
-#: src/WooCommerceGateway/WalletGateway.php:238
-#: src/WooCommerceGateway/WalletGateway.php:311
+#: src/WooCommerceGateway/WalletGateway.php:246
+#: src/WooCommerceGateway/WalletGateway.php:265
+#: src/WooCommerceGateway/WalletGateway.php:352
 #: assets-src/wallets/wallet.js:115
 #: assets/js/checkout-blocks/wallets.js:1
 #: assets/js/wallets.js:1
 msgid "This payment method is unavailable. Please choose another method."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:231
-#: src/WooCommerceGateway/WalletGateway.php:317
-#: src/WooCommerceGateway/WalletGateway.php:333
+#: src/WooCommerceGateway/WalletGateway.php:258
+#: src/WooCommerceGateway/WalletGateway.php:361
+#: src/WooCommerceGateway/WalletGateway.php:377
 msgid "This order cannot be paid."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:258
+#: src/WooCommerceGateway/WalletGateway.php:285
 msgid "The order total or currency has changed. Please refresh the checkout and authorize the payment again."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:268
+#: src/WooCommerceGateway/WalletGateway.php:295
 msgid "Apple Pay is unavailable."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:272
+#: src/WooCommerceGateway/WalletGateway.php:299
 msgid "Please wait a moment before trying again."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:278
+#: src/WooCommerceGateway/WalletGateway.php:306
 msgid "Invalid Apple Pay validation URL."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:297
+#: src/WooCommerceGateway/WalletGateway.php:338
 msgid "Apple Pay could not verify this shop. Please choose another payment method."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:341
+#: src/WooCommerceGateway/WalletGateway.php:390
 #, php-format
 msgid "Autopay wallet payment reference: %s."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:360
+#: src/WooCommerceGateway/WalletGateway.php:413
 msgid "Payment failed. Please authorize the payment again."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:390
+#: src/WooCommerceGateway/WalletGateway.php:454
 msgid "You cannot pay for this order."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:440
+#: src/WooCommerceGateway/WalletGateway.php:514
 #, php-format
 msgid "The file is available at: %s"
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:461
+#: src/WooCommerceGateway/WalletGateway.php:536
 msgid "The Apple Pay domain association file could not be uploaded."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:465
+#: src/WooCommerceGateway/WalletGateway.php:540
 msgid "The Apple Pay domain association file must not be empty or larger than 100 KB."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:471
+#: src/WooCommerceGateway/WalletGateway.php:546
 msgid "The Apple Pay domain association file is invalid."
 msgstr ""
 
-#: src/WooCommerceGateway/WalletGateway.php:475
+#: src/WooCommerceGateway/WalletGateway.php:550
 msgid "The Apple Pay domain association file has been uploaded."
 msgstr ""
 
@@ -632,21 +641,25 @@ msgstr ""
 msgid "Can not enable WP Desk Debug log! Cannot create file %s!"
 msgstr ""
 
+#: vendor_prefixed/wpdesk/wp-plugin-flow-common/src/php52-functions.php:13
+msgid "<p><strong style=\"color: red;\">PHP version is older than 5.3 so no WP Desk plugins will work. Please contact your host and ask them to upgrade. </strong></p>"
+msgstr ""
+
 #: vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/class-wpdesk-tracker.php:194
 msgid "Submit &amp; Deactivate"
 msgstr ""
 
-#: vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/Tracker/OptOut.php:42
+#: vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/Tracker/OptOut.php:41
 #, php-format
 msgid "You successfully opted out of collecting usage data by %1$s. If you change your mind, you can always opt in later in the plugin's quick links."
 msgstr ""
 
-#: vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/Tracker/PluginActionLinks.php:70
+#: vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/Tracker/PluginActionLinks.php:69
 #: vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/views/tracker-notice.php:43
 msgid "Enable usage tracking"
 msgstr ""
 
-#: vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/Tracker/PluginActionLinks.php:75
+#: vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/Tracker/PluginActionLinks.php:74
 msgid "Disable usage tracking"
 msgstr ""
 
@@ -783,12 +796,12 @@ msgstr ""
 msgid "Wystąpił błąd."
 msgstr ""
 
-#: assets-src/checkout_blocks/blik_block.jsx:100
+#: assets-src/checkout_blocks/blik_block.jsx:99
 #: assets/js/checkout-blocks/blik_block.js:1
 msgid "Wpisz kod BLIK"
 msgstr ""
 
-#: assets-src/checkout_blocks/blik_block.jsx:128
+#: assets-src/checkout_blocks/blik_block.jsx:129
 #: assets/js/checkout-blocks/blik_block.js:1
 msgid "Potwierdź transakcję w aplikacji bankowej."
 msgstr ""

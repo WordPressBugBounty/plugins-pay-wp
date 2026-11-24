@@ -2,7 +2,7 @@
 
 namespace WPDesk\GatewayWPPay\Blocks;
 
-class RecurringBlock extends PaymentBlock{
+class RecurringBlock extends PaymentBlock {
 
 	/**
 	 * @var string

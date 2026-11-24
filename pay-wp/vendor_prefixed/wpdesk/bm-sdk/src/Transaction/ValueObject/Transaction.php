@@ -268,7 +268,7 @@ class Transaction extends AbstractValueObject implements SerializableInterface, 
     }
     public function isHashPresent(): bool
     {
-        return $this->hash !== null;
+        return isset($this->hash);
     }
     /**
      * @return string

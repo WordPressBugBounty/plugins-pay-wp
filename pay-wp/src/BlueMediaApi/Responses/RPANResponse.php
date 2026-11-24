@@ -12,8 +12,8 @@ class RPANResponse {
 		die(
 			'<?xml version="1.0" encoding="UTF-8"?>
 		        <response>
-		            <status>' . $status . '</status>
-		            <message>' . $message . '</message>
+		            <status>' . esc_attr( $status ) . '</status>
+		            <message>' . esc_attr( $message ) . '</message>
 		        </response>'
 		);
 	}
@@ -25,17 +25,15 @@ class RPANResponse {
 		die(
 			'<?xml version="1.0" encoding="UTF-8"?>
 				<confirmationList>
-					<serviceID>' . $service_id . '</serviceID>
+					<serviceID>' . esc_attr( $service_id ) . '</serviceID>
 						<recurringConfirmations>
 							<recurringConfirmed>
-								<clientHash>' . $client_hash . '</clientHash>
-								<confirmation>' . $confirmation . '</confirmation>
+								<clientHash>' . esc_attr( $client_hash ) . '</clientHash>
+								<confirmation>' . esc_attr( $confirmation ) . '</confirmation>
 							</recurringConfirmed>
 						</recurringConfirmations>
-					<hash>' . $hash . '</hash>
+					<hash>' . esc_attr( $hash ) . '</hash>
 				</confirmationList>'
 		);
 	}
-
-
 }

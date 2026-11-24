@@ -5,6 +5,7 @@ namespace WPDesk\GatewayWPPay\BlueMediaApi\Exception;
 use WPDesk\GatewayWPPay\BlueMediaApi\Dto\TransactionError;
 
 class TransactionErrorException extends ApiException {
+
 	/** @var TransactionError */
 	private $error;
 

@@ -3,7 +3,7 @@ Contributors: wpdesk, dyszczo
 Tags: autopay, blue media, wp pay, płatności, blik
 Requires at least: 6.1
 Tested up to: 7.1
-Stable tag: 2.3.2
+Stable tag: 2.3.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -184,17 +184,19 @@ Dla większej elastyczności i możliwości wyboru przez klienta innych metod p�
 
 == Screenshots ==
 
-1. Nowe metody płatności WooCommerce z wtyczką Autopay
-2. Ustawienia metod płatności Autopay w WooCommerce
-3. Wybór dostępnych walut oraz autoryzacja konta
-4. Ustawienia Autopay BLIK - osobna metoda płatności w formularzu zamówienia WooCommerce
-5. Płatności cykliczne kartą (wymaga wtyczki WooCommerce Subscriptions)
-6. Metody płatności Autopay i BLIK w formularzu zamówienia WooCommerce
-7. Wybór metody płatności po przekierowaniu do Autopay
-8. Widok płatności BLIK bezpośrednio w WooCommerce
-9. Płatność cykliczna dla produktów subskrypcyjnych
-10. Płatność kartą w Autopay
-11. Uzyskaj niższe prowizje w Autopay
+1. New WooCommerce payment methods with Autopay
+2. Autopay payment method settings in WooCommerce
+3. Available currencies and account credentials
+4. Autopay BLIK settings for a separate payment method at WooCommerce checkout
+5. Recurring card payments (requires WooCommerce Subscriptions)
+6. Google Pay settings in Autopay for WooCommerce
+7. Apple Pay settings in Autopay for WooCommerce
+8. Autopay and BLIK payment methods at WooCommerce checkout
+9. Payment method selection after redirecting to Autopay
+10. BLIK payment directly at WooCommerce checkout
+11. Recurring payment for subscription products
+12. Card payment on Autopay
+13. Get lower transaction fees with Autopay
 
 == Installation ==
 
@@ -210,6 +212,10 @@ Zaktualizuj wtyczkę do najnowszej wersji w menu Wtyczki w WordPress lub w Kokpi
 Możesz też pobrać wtyczkę Autopay dla WooCommerce i wykonać aktualizację samodzielnie, np. przez FTP.
 
 == Changelog ==
+
+= 2.3.3 - 2026-11-23 =
+* Fixed handling of BLIK codes starting with leading zeros.
+* Fixed handling of payments with additional gateway provider fees.
 
 = 2.3.2 - 2026-11-07 =
 * Added support for WooCommerce 11.3

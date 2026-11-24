@@ -52,6 +52,9 @@
                     <xs:element name="senderData" type="xs:string" minOccurs="0"/>
                   </xs:sequence></xs:complexType>
                 </xs:element>
+                <xs:element name="startAmount" minOccurs="0">
+                  <xs:simpleType><xs:restriction base="xs:string"><xs:pattern value="[0-9]{1,14}\.[0-9]{2}"/></xs:restriction></xs:simpleType>
+                </xs:element>
               </xs:sequence></xs:complexType>
             </xs:element>
           </xs:sequence></xs:complexType>

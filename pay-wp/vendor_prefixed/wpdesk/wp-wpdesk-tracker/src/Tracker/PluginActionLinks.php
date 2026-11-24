@@ -2,7 +2,6 @@
 
 namespace WPPayVendor\WPDesk\Tracker;
 
-use WPPayVendor\WPDesk\PluginBuilder\Plugin\Hookable;
 /**
  * Can add Plugin actions links: opt-in/opt-out to tracker.
  */

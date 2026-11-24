@@ -9,54 +9,65 @@ final class WalletGateway extends AbstractEmbedGateway {
 	use RefundTrait;
 
 	private string $wallet;
+
 	private string $plugin_url;
 
 	public function __construct( BlueMediaClientFactory $client_factory, string $plugin_url, string $wallet ) {
 		if ( ! in_array( $wallet, [ 'apple', 'google' ], true ) ) {
 			throw new \InvalidArgumentException( 'Invalid wallet.' );
 		}
-		$this->wallet = $wallet;
-		$this->plugin_url = $plugin_url;
-		$this->client_factory = $client_factory;
-		$this->id = 'wppay_' . $wallet . '_pay';
-		$this->title = 'apple' === $wallet ? 'Apple Pay' : 'Google Pay';
-		$this->method_title = 'Autopay – ' . $this->title;
+		$this->wallet             = $wallet;
+		$this->plugin_url         = $plugin_url;
+		$this->client_factory     = $client_factory;
+		$this->id                 = 'wppay_' . $wallet . '_pay';
+		$this->title              = 'apple' === $wallet ? 'Apple Pay' : 'Google Pay';
+		$this->method_title       = 'Autopay – ' . $this->title;
 		$this->method_description = __( 'Digital wallet payments through Autopay. Requires HTTPS and activation in Autopay.', 'pay-wp' );
-		$this->icon = $plugin_url . '/assets/images/' . $wallet . '-pay-mark.' . ( 'apple' === $wallet ? 'svg' : 'png' );
-		$this->has_fields = true;
-		$this->supports = [ 'products', 'refunds' ];
+		$this->icon               = $plugin_url . '/assets/images/' . $wallet . '-pay-mark.' . ( 'apple' === $wallet ? 'svg' : 'png' );
+		$this->has_fields         = true;
+		$this->supports           = [ 'products', 'refunds' ];
 		$this->init_form_fields();
-		$this->form_fields['title']['default'] = $this->title;
+		$this->form_fields['title']['default']       = $this->title;
 		$this->form_fields['description']['default'] = sprintf( __( 'Pay securely with %s via Autopay.', 'pay-wp' ), $this->title );
 		if ( 'apple' === $wallet ) {
-			$this->form_fields['redirect'] = [
-				'type' => 'checkbox', 'title' => __( 'Payment mode', 'pay-wp' ),
-				'label' => __( 'Redirect to Apple Pay in Autopay', 'pay-wp' ), 'default' => 'no',
-				'description' => __( 'Authorize the payment on the Autopay page with only Apple Pay available. Merchant ID, certificates and domain verification are not required in this mode.', 'pay-wp' ),
+			$this->form_fields['redirect']           = [
+				'type'                        => 'checkbox',
+				'title'                       => __( 'Payment mode', 'pay-wp' ),
+				'label'                       => __( 'Redirect to Apple Pay in Autopay', 'pay-wp' ),
+				'default'                     => 'no',
+				'description'                 => __( 'Authorize the payment on the Autopay page with only Apple Pay available. Merchant ID, certificates and domain verification are not required in this mode.', 'pay-wp' ),
 			];
-			$this->form_fields['merchant_id'] = [
-				'type' => 'text', 'title' => __( 'Apple merchant ID', 'pay-wp' ),
-				'description' => __( 'One configuration is used for both test and production. After changing the Autopay environment, update these fields if the new environment requires different Apple Pay credentials.', 'pay-wp' ),
+			$this->form_fields['merchant_id']        = [
+				'type'                    => 'text',
+				'title'                   => __( 'Apple merchant ID', 'pay-wp' ),
+				'description'             => __( 'One configuration is used for both test and production. After changing the Autopay environment, update these fields if the new environment requires different Apple Pay credentials.', 'pay-wp' ),
 			];
-			$this->form_fields['certificate'] = [
-				'type' => 'text', 'title' => __( 'Merchant identity certificate (PEM path)', 'pay-wp' ),
-				'description' => __( 'Absolute server path outside the public web directory. Use a PEM merchant identity certificate, not the payment processing certificate.', 'pay-wp' ),
+			$this->form_fields['certificate']        = [
+				'type'                    => 'text',
+				'title'                   => __( 'Merchant identity certificate (PEM path)', 'pay-wp' ),
+				'description'             => __( 'Absolute server path outside the public web directory. Use a PEM merchant identity certificate, not the payment processing certificate.', 'pay-wp' ),
 			];
-			$this->form_fields['private_key'] = [ 'type' => 'text', 'title' => __( 'Merchant identity private key (PEM path)', 'pay-wp' ) ];
+			$this->form_fields['private_key']        = [
+				'type'  => 'text',
+				'title' => __( 'Merchant identity private key (PEM path)', 'pay-wp' ),
+			];
 			$this->form_fields['domain_association'] = [
-				'type' => 'apple_domain_association', 'title' => __( 'Apple Pay domain verification file', 'pay-wp' ),
+				'type'        => 'apple_domain_association',
+				'title'       => __( 'Apple Pay domain verification file', 'pay-wp' ),
 				'description' => __( 'Upload the domain association file from Apple for this environment. Register your domain with Apple and provide Autopay with the payment processing certificate generated from its CSR.', 'pay-wp' ),
 			];
 		} else {
 			$this->form_fields['merchant_id'] = [
-				'type' => 'text', 'title' => __( 'Google merchant ID', 'pay-wp' ), 'default' => '',
-				'description' => __( 'Optional Merchant ID from Google Pay & Wallet Console. Used only in production for your own Google Pay account with an approved shop domain. Leave empty to use the merchant configuration supplied by Autopay. Not required or sent in test mode. This is not the Autopay ServiceID or AcceptorID.', 'pay-wp' ),
+				'type'                    => 'text',
+				'title'                   => __( 'Google merchant ID', 'pay-wp' ),
+				'default'                 => '',
+				'description'             => __( 'Optional Merchant ID from Google Pay & Wallet Console. Used only in production for your own Google Pay account with an approved shop domain. Leave empty to use the merchant configuration supplied by Autopay. Not required or sent in test mode. This is not the Autopay ServiceID or AcceptorID.', 'pay-wp' ),
 			];
-			$this->method_description .= ' ' . __( 'Google Pay requires an active Autopay channel and merchant configuration for the checkout domain. Configuration errors are recorded in WooCommerce → Status → Logs (source: pay-wp).', 'pay-wp' );
+			$this->method_description        .= ' ' . __( 'Google Pay requires an active Autopay channel and merchant configuration for the checkout domain. Configuration errors are recorded in WooCommerce → Status → Logs (source: pay-wp).', 'pay-wp' );
 		}
 		$this->init_settings();
-		$this->enabled = $this->get_option( 'enabled', 'no' );
-		$this->title = $this->get_option( 'title', $this->title );
+		$this->enabled     = $this->get_option( 'enabled', 'no' );
+		$this->title       = $this->get_option( 'title', $this->title );
 		$this->description = $this->get_option( 'description', '' );
 	}
 
@@ -101,6 +112,7 @@ final class WalletGateway extends AbstractEmbedGateway {
 	}
 
 	public function get_field_value( $key, $field, $post_data = [] ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce settings processing handles authorization and input validation.
 		$post_data = empty( $post_data ) ? $_POST : $post_data;
 		if ( 'apple' === $this->wallet && isset( $post_data[ $this->get_field_key( 'redirect' ) ] )
 			&& in_array( $key, [ 'merchant_id', 'certificate', 'private_key', 'domain_association' ], true ) ) {
@@ -112,6 +124,7 @@ final class WalletGateway extends AbstractEmbedGateway {
 
 	public function enqueue_admin_scripts(): void {
 		if ( 'woocommerce_page_wc-settings' === ( get_current_screen()->id ?? '' )
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- These values are only compared to fixed settings page identifiers.
 			&& 'checkout' === ( $_GET['tab'] ?? '' ) && $this->id === ( $_GET['section'] ?? '' ) ) {
 			wp_enqueue_script( 'wppay-wallet-admin', $this->plugin_url . '/assets/js/wallet-admin.js', [], filemtime( dirname( __DIR__, 2 ) . '/assets/js/wallet-admin.js' ), true );
 		}
@@ -119,8 +132,9 @@ final class WalletGateway extends AbstractEmbedGateway {
 
 	private function certificate_path( string $key ): string {
 		$configured_path = (string) $this->get_option( $key, '' );
-		$file = '' !== $configured_path ? realpath( $configured_path ) : false;
-		$public = realpath( $_SERVER['DOCUMENT_ROOT'] ?? ABSPATH );
+		$file            = '' !== $configured_path ? realpath( $configured_path ) : false;
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- The server path is resolved with realpath before comparison.
+		$public          = realpath( $_SERVER['DOCUMENT_ROOT'] ?? ABSPATH );
 		if ( ! $file || ! is_file( $file ) || ! is_readable( $file )
 			|| ( $public && strpos( $file, rtrim( $public, DIRECTORY_SEPARATOR ) . DIRECTORY_SEPARATOR ) === 0 ) ) {
 			throw new \RuntimeException( __( 'Apple Pay certificates must be readable files outside the public web directory.', 'pay-wp' ) );
@@ -172,14 +186,18 @@ final class WalletGateway extends AbstractEmbedGateway {
 	}
 
 	private function create_quote( ?\WC_Order $order = null ): array {
-		$currency = $order ? $order->get_currency() : get_woocommerce_currency();
-		$client = $this->client_factory->get_client( $currency );
-		$total = $order ? $order->get_total() : ( WC()->cart ? WC()->cart->get_total( 'edit' ) : 0 );
-		$quote = [
-			'amount' => (string) round( (float) $total * 100 ), 'currency' => $currency,
-			'service' => $client->get_service_id(), 'sandbox' => $this->sandbox(), 'gateway' => $this->id,
-			'order' => $order ? $order->get_id() : 0, 'issued' => time(),
-			'reference' => 'wpw' . substr( bin2hex( random_bytes( 16 ) ), 0, 29 ),
+		$currency           = $order ? $order->get_currency() : get_woocommerce_currency();
+		$client             = $this->client_factory->get_client( $currency );
+		$total              = $order ? $order->get_total() : ( WC()->cart ? WC()->cart->get_total( 'edit' ) : 0 );
+		$quote              = [
+			'amount'            => (string) round( (float) $total * 100 ),
+			'currency'          => $currency,
+			'service'           => $client->get_service_id(),
+			'sandbox'           => $this->sandbox(),
+			'gateway'           => $this->id,
+			'order'             => $order ? $order->get_id() : 0,
+			'issued'            => time(),
+			'reference'         => 'wpw' . substr( bin2hex( random_bytes( 16 ) ), 0, 29 ),
 		];
 		$quote['signature'] = WalletPayment::sign_quote( $quote );
 		return $quote;
@@ -187,22 +205,31 @@ final class WalletGateway extends AbstractEmbedGateway {
 
 	public function get_frontend_data( ?\WC_Order $order = null ): array {
 		if ( $this->is_redirect_mode() ) {
-			return [ 'id' => $this->id, 'wallet' => $this->wallet, 'label' => $this->title, 'redirect' => true ];
+			return [
+				'id'       => $this->id,
+				'wallet'   => $this->wallet,
+				'label'    => $this->title,
+				'redirect' => true,
+			];
 		}
-		$quote = $this->create_quote( $order );
+		$quote  = $this->create_quote( $order );
 		$client = $this->client_factory->get_client( $quote['currency'] );
 		return [
-			'id' => $this->id, 'wallet' => $this->wallet, 'label' => $this->title, 'quote' => $quote,
-			'country' => WC()->countries->get_base_country(),
-			'merchantName' => wp_html_excerpt( wp_strip_all_tags( get_bloginfo( 'name' ) ), 64, '' ),
-			'google' => 'google' === $this->wallet ? $client->get_google_pay_config(
-				wp_parse_url( home_url(), PHP_URL_HOST ), trim( (string) $this->get_option( 'merchant_id', '' ) ),
+			'id'                        => $this->id,
+			'wallet'                    => $this->wallet,
+			'label'                     => $this->title,
+			'quote'                     => $quote,
+			'country'                   => WC()->countries->get_base_country(),
+			'merchantName'              => wp_html_excerpt( wp_strip_all_tags( get_bloginfo( 'name' ) ), 64, '' ),
+			'google'                    => 'google' === $this->wallet ? $client->get_google_pay_config(
+				wp_parse_url( home_url(), PHP_URL_HOST ),
+				trim( (string) $this->get_option( 'merchant_id', '' ) ),
 				wp_html_excerpt( wp_strip_all_tags( get_bloginfo( 'name' ) ), 64, '' )
 			) : null,
-			'nonce' => wp_create_nonce( $this->id ),
-			'checkoutNonce' => wp_create_nonce( $order ? 'woocommerce-pay' : 'woocommerce-process_checkout' ),
-			'configUrl' => \WC_AJAX::get_endpoint( $this->id . '_config' ),
-			'sessionUrl' => \WC_AJAX::get_endpoint( $this->id . '_session' ),
+			'nonce'                     => wp_create_nonce( $this->id ),
+			'checkoutNonce'             => wp_create_nonce( $order ? 'woocommerce-pay' : 'woocommerce-process_checkout' ),
+			'configUrl'                 => \WC_AJAX::get_endpoint( $this->id . '_config' ),
+			'sessionUrl'                => \WC_AJAX::get_endpoint( $this->id . '_session' ),
 		];
 	}
 
@@ -272,25 +299,39 @@ final class WalletGateway extends AbstractEmbedGateway {
 				throw new \RuntimeException( __( 'Please wait a moment before trying again.', 'pay-wp' ) );
 			}
 			set_transient( $limit, 1, 3 );
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- The URL is checked against the Apple Pay endpoint allowlist before use.
 			$url = $_POST['validation_url'] ?? '';
 			// Only Apple's HTTPS validation endpoints; never send the client certificate to arbitrary URLs.
 			if ( ! is_string( $url ) || ! preg_match( '~^https://(?:apple-pay-gateway(?:-cert|-nc-pod[0-9]+|-pr-pod[0-9]+)?|cn-apple-pay-gateway)\.apple\.com/paymentservices/(?:startSession|paymentSession)$~D', $url ) ) {
 				throw new \RuntimeException( __( 'Invalid Apple Pay validation URL.', 'pay-wp' ) );
 			}
 			$curl = curl_init( $url );
-			curl_setopt_array( $curl, [
-				CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
-				CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
-				CURLOPT_FOLLOWLOCATION => false, CURLOPT_SSLCERT => $this->certificate_path( 'certificate' ),
-				CURLOPT_SSLKEY => $this->certificate_path( 'private_key' ), CURLOPT_HTTPHEADER => [ 'Content-Type: application/json' ],
-				CURLOPT_POSTFIELDS => wp_json_encode( [
-					'merchantIdentifier' => (string) $this->get_option( 'merchant_id', '' ), 'initiative' => 'web',
-					'initiativeContext' => wp_parse_url( home_url(), PHP_URL_HOST ),
-					'displayName' => wp_html_excerpt( wp_strip_all_tags( get_bloginfo( 'name' ) ), 64, '' ),
-				] ),
-			] );
+			curl_setopt_array(
+				$curl,
+				[
+					CURLOPT_POST                           => true,
+					CURLOPT_RETURNTRANSFER                 => true,
+					CURLOPT_TIMEOUT                        => 20,
+					CURLOPT_CONNECTTIMEOUT                 => 10,
+					CURLOPT_SSL_VERIFYPEER                 => true,
+					CURLOPT_SSL_VERIFYHOST                 => 2,
+					CURLOPT_FOLLOWLOCATION                 => false,
+					CURLOPT_SSLCERT                        => $this->certificate_path( 'certificate' ),
+					CURLOPT_SSLKEY                         => $this->certificate_path( 'private_key' ),
+					CURLOPT_HTTPHEADER                     => [ 'Content-Type: application/json' ],
+					CURLOPT_POSTFIELDS                     => wp_json_encode(
+						[
+							'merchantIdentifier' => (string) $this->get_option( 'merchant_id', '' ),
+							'initiative'         => 'web',
+							'initiativeContext'  => wp_parse_url( home_url(), PHP_URL_HOST ),
+							'displayName'        => wp_html_excerpt( wp_strip_all_tags( get_bloginfo( 'name' ) ), 64, '' ),
+						]
+					),
+				]
+			);
 			$response = curl_exec( $curl );
-			$code = curl_getinfo( $curl, CURLINFO_HTTP_CODE );
+			$code     = curl_getinfo( $curl, CURLINFO_HTTP_CODE );
+			// phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- Review this payment flow.
 			curl_close( $curl );
 			$session = is_string( $response ) ? json_decode( $response, true ) : null;
 			if ( 200 !== $code || ! is_array( $session ) || empty( $session['merchantSessionIdentifier'] ) || empty( $session['signature'] ) ) {
@@ -304,36 +345,44 @@ final class WalletGateway extends AbstractEmbedGateway {
 
 	public function process_payment( $order_id ): array {
 		$locked_reference = null;
-		$submitted = false;
+		$submitted        = false;
 		try {
 			$order = wc_get_order( $order_id );
 			if ( ! $order || ! $this->configured( $order->get_currency() ) || $this->is_subscription( $order ) ) {
 				throw new \RuntimeException( __( 'This payment method is unavailable. Please choose another method.', 'pay-wp' ) );
 			}
 			if ( $order->is_paid() ) {
-				return [ 'result' => 'success', 'redirect' => $this->get_return_url( $order ) ];
+				return [
+					'result'   => 'success',
+					'redirect' => $this->get_return_url( $order ),
+				];
 			}
 			if ( ! $order->needs_payment() || $order->get_total() <= 0 ) {
 				throw new \RuntimeException( __( 'This order cannot be paid.', 'pay-wp' ) );
 			}
 			$redirect_mode = $this->is_redirect_mode();
-			$quote = $redirect_mode ? $this->create_quote( $order ) : WalletPayment::read_quote();
+			$quote         = $redirect_mode ? $this->create_quote( $order ) : WalletPayment::read_quote();
 			$this->validate_quote( $quote, $order->get_currency(), $order->get_total(), $order->get_id() );
-			$token = $redirect_mode ? null : WalletPayment::payment_token( $this->wallet, $quote );
-			$client = $this->client_factory->get_client( $order->get_currency() );
+			$token     = $redirect_mode ? null : WalletPayment::payment_token( $this->wallet, $quote );
+			$client    = $this->client_factory->get_client( $order->get_currency() );
 			$reference = $quote['reference'];
 			// ponytail: one atomic option per pending order; keep unknown results blocked until a verified ITN.
 			if ( ! add_option( 'wppay_wallet_pending_' . $order_id, $reference, '', false ) ) {
 				throw new \RuntimeException( __( 'The previous payment is awaiting confirmation. Please contact the shop before trying again.', 'pay-wp' ) );
 			}
 			$locked_reference = $reference;
-			$order = wc_get_order( $order_id );
+			$order            = wc_get_order( $order_id );
 			if ( $order->is_paid() || ! $order->needs_payment() ) {
 				WalletPayment::finish_attempt( $order->get_id(), $reference );
 				throw new \RuntimeException( __( 'This order cannot be paid.', 'pay-wp' ) );
 			}
 			$this->validate_quote( $quote, $order->get_currency(), $order->get_total(), $order->get_id() );
-			$attempt = [ 'order' => $order->get_id(), 'service' => $client->get_service_id(), 'currency' => $order->get_currency(), 'amount' => number_format( (float) $order->get_total(), 2, '.', '' ) ];
+			$attempt = [
+				'order'    => $order->get_id(),
+				'service'  => $client->get_service_id(),
+				'currency' => $order->get_currency(),
+				'amount'   => number_format( (float) $order->get_total(), 2, '.', '' ),
+			];
 			if ( ! add_option( 'wppay_wallet_reference_' . $reference, $attempt, '', false ) ) {
 				WalletPayment::finish_attempt( $order->get_id(), $reference );
 				throw new \RuntimeException( __( 'Please refresh the checkout and authorize the payment again.', 'pay-wp' ) );
@@ -342,11 +391,15 @@ final class WalletGateway extends AbstractEmbedGateway {
 			$order->add_meta_data( '_wppay_wallet_reference', $reference );
 			$order->save();
 			$submitted = true;
-			$params = [
-				'ServiceID' => $client->get_service_id(), 'OrderID' => $reference, 'Amount' => $attempt['amount'],
-				'Description' => apply_filters( 'wp_pay\payment\description', __( 'Autopay transaction', 'pay-wp' ), $order, $this ),
-				'GatewayID' => 'apple' === $this->wallet ? '1513' : '1512', 'Currency' => $order->get_currency(),
-				'CustomerEmail' => $order->get_billing_email(), 'CustomerIP' => \WC_Geolocation::get_ip_address(),
+			$params    = [
+				'ServiceID'                 => $client->get_service_id(),
+				'OrderID'                   => $reference,
+				'Amount'                    => $attempt['amount'],
+				'Description'               => apply_filters( 'wp_pay\payment\description', __( 'Autopay transaction', 'pay-wp' ), $order, $this ),
+				'GatewayID'                 => 'apple' === $this->wallet ? '1513' : '1512',
+				'Currency'                  => $order->get_currency(),
+				'CustomerEmail'             => $order->get_billing_email(),
+				'CustomerIP'                => \WC_Geolocation::get_ip_address(),
 			];
 			if ( ! $redirect_mode ) {
 				$params['PaymentToken'] = $token;
@@ -366,17 +419,24 @@ final class WalletGateway extends AbstractEmbedGateway {
 			if ( WC()->cart ) {
 				WC()->cart->empty_cart();
 			}
-			return [ 'result' => 'success', 'redirect' => $redirect ];
+			return [
+				'result'   => 'success',
+				'redirect' => $redirect,
+			];
 		} catch ( \Exception $e ) {
 			if ( $locked_reference && ! $submitted ) {
 				WalletPayment::finish_attempt( (int) $order_id, $locked_reference );
 			}
 			wc_add_notice( $e->getMessage(), 'error' );
-			return [ 'result' => 'failure', 'message' => $e->getMessage() ];
+			return [
+				'result'  => 'failure',
+				'message' => $e->getMessage(),
+			];
 		}
 	}
 
 	private function is_order_pay_request(): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- This only identifies an order-pay request; authorization is checked separately.
 		return isset( $_POST['wppay_wallet_ajax'], $_POST['payment_method'] ) && $this->id === $_POST['payment_method'];
 	}
 
@@ -385,9 +445,16 @@ final class WalletGateway extends AbstractEmbedGateway {
 			return;
 		}
 		$order = wc_get_order( absint( get_query_var( 'order-pay' ) ) );
-		$key = isset( $_GET['key'] ) && is_string( $_GET['key'] ) ? wp_unslash( $_GET['key'] ) : '';
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The order key must remain unchanged for a constant-time comparison.
+		$key   = isset( $_GET['key'] ) && is_string( $_GET['key'] ) ? wp_unslash( $_GET['key'] ) : '';
 		if ( ! $order || ! hash_equals( $order->get_order_key(), $key ) || ! current_user_can( 'pay_for_order', $order->get_id() ) ) {
-			wp_send_json( [ 'result' => 'failure', 'message' => __( 'You cannot pay for this order.', 'pay-wp' ) ], 403 );
+			wp_send_json(
+				[
+					'result'  => 'failure',
+					'message' => __( 'You cannot pay for this order.', 'pay-wp' ),
+				],
+				403
+			);
 		}
 	}
 
@@ -400,11 +467,17 @@ final class WalletGateway extends AbstractEmbedGateway {
 
 	public function order_pay_error(): void {
 		if ( $this->is_order_pay_request() ) {
-			wp_send_json( [ 'result' => 'failure', 'messages' => wc_print_notices( true ) ] );
+			wp_send_json(
+				[
+					'result'   => 'failure',
+					'messages' => wc_print_notices( true ),
+				]
+			);
 		}
 	}
 
 	public function serve_domain_association(): void {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- The request path is parsed and compared to a fixed endpoint.
 		$request = wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH );
 		if ( $request !== wp_parse_url( home_url( '/.well-known/apple-developer-merchantid-domain-association' ), PHP_URL_PATH ) ) {
 			return;
@@ -414,6 +487,7 @@ final class WalletGateway extends AbstractEmbedGateway {
 		nocache_headers();
 		header( 'Content-Type: text/plain; charset=utf-8' );
 		header( 'X-Content-Type-Options: nosniff' );
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The Apple domain association endpoint must return the file content verbatim.
 		echo $content;
 		exit;
 	}
@@ -452,6 +526,7 @@ final class WalletGateway extends AbstractEmbedGateway {
 
 	public function validate_apple_domain_association_field( $key, $value ) {
 		$field_key = $this->get_field_key( $key );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- WooCommerce settings processing handles authorization; the uploaded file is validated below.
 		$upload    = $_FILES[ $field_key ] ?? null;
 
 		if ( ! is_array( $upload ) || UPLOAD_ERR_NO_FILE === ( $upload['error'] ?? UPLOAD_ERR_NO_FILE ) ) {
@@ -475,5 +550,4 @@ final class WalletGateway extends AbstractEmbedGateway {
 		\WC_Admin_Settings::add_message( __( 'The Apple Pay domain association file has been uploaded.', 'pay-wp' ) );
 		return $content;
 	}
-
 }

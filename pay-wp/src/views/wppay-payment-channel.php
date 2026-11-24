@@ -1,10 +1,10 @@
 <table>
-    <tr>
-        <td>
-            <label><input type="radio" name="channel"
-                          value="<?php echo sanitize_text_field( $channel['gatewayID'] ); ?>"> <img
-                        src="<?php echo esc_url_raw( $channel['iconURL'] ); ?>"> <?php echo sanitize_text_field( $channel['gatewayName'] ); ?>
-            </label>
-        </td>
-    </tr>
+	<tr>
+		<td>
+			<label><input type="radio" name="channel"
+							value="<?php echo esc_attr( $channel['gatewayID'] ); ?>"> <img
+						src="<?php echo esc_url( $channel['iconURL'] ); ?>"> <?php echo esc_html( $channel['gatewayName'] ); ?>
+			</label>
+		</td>
+	</tr>
 </table>

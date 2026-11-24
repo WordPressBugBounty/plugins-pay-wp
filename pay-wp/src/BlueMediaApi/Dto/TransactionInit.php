@@ -3,6 +3,7 @@
 namespace WPDesk\GatewayWPPay\BlueMediaApi\Dto;
 
 class TransactionInit extends AbstractDto {
+
 	/**
 	 * Transaction service id.
 	 *
@@ -10,6 +11,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $serviceID;
+
 	/**
 	 * Transaction order id.
 	 *
@@ -17,6 +19,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $orderID;
+
 	/**
 	 * Transaction amount.
 	 *
@@ -24,6 +27,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $amount;
+
 	/**
 	 * Transaction description.
 	 *
@@ -31,6 +35,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $description;
+
 	/**
 	 * Transaction gateway id.
 	 *
@@ -38,21 +43,25 @@ class TransactionInit extends AbstractDto {
 	 * @Type("int")
 	 */
 	protected $gatewayID;
+
 	/**
 	 * @var DateTime
 	 * @Type("DateTime<'Y-m-d H:i:s'>")
 	 */
 	protected $defaultRegulationAcceptanceTime;
+
 	/**
 	 * @var string
 	 * @Type("string")
 	 */
 	protected $defaultRegulationAcceptanceState;
+
 	/**
 	 * @var string
 	 * @Type("string")
 	 */
 	protected $defaultRegulationAcceptanceID;
+
 	/**
 	 * Transaction currency.
 	 *
@@ -60,6 +69,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $currency;
+
 	/**
 	 * Transaction customer e-mail address.
 	 *
@@ -67,6 +77,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $customerEmail;
+
 	/**
 	 * Customer IP address.
 	 *
@@ -74,6 +85,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $customerIP;
+
 	/**
 	 * Transaction title.
 	 *
@@ -81,6 +93,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $title;
+
 	/**
 	 * Transaction validity time.
 	 *
@@ -88,6 +101,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("DateTime<'Y-m-d H:i:s'>")
 	 */
 	protected $validityTime;
+
 	/**
 	 * Transaction link validity time.
 	 *
@@ -95,6 +109,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("DateTime<'Y-m-d H:i:s'>")
 	 */
 	protected $linkValidityTime;
+
 	/**
 	 * Transaction authorization code.
 	 *
@@ -102,6 +117,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $authorizationCode;
+
 	/**
 	 * Screen tpe for payment authorization (only for card payment).
 	 *
@@ -109,6 +125,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $screenType;
+
 	/**
 	 * Transaction customer bank account number.
 	 *
@@ -116,6 +133,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $customerNRB;
+
 	/**
 	 * Transaction tax country.
 	 *
@@ -123,6 +141,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $taxCountry;
+
 	/**
 	 * Transaction receiver name.
 	 *
@@ -130,6 +149,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $receiverName;
+
 	/**
 	 * BLIK Alias UID key.
 	 *
@@ -137,6 +157,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $blikUIDKey;
+
 	/**
 	 * BLIK Alias UID label.
 	 *
@@ -144,6 +165,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $blikUIDLabel;
+
 	/**
 	 * BLIK banks mobile application key.
 	 *
@@ -151,6 +173,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $blikAMKey;
+
 	/**
 	 * Receiver bank account number.
 	 *
@@ -158,6 +181,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $receiverNRB;
+
 	/**
 	 * Receiver address.
 	 *
@@ -165,6 +189,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $receiverAddress;
+
 	/**
 	 * Remote order id.
 	 *
@@ -172,6 +197,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $remoteID;
+
 	/**
 	 * Transaction hash.
 	 *
@@ -179,6 +205,7 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $hash;
+
 	/**
 	 * Banks system URL.
 	 *
@@ -186,8 +213,9 @@ class TransactionInit extends AbstractDto {
 	 * @Type("string")
 	 */
 	protected $bankHref;
+
 	/**
-	 * return address.
+	 * Return address.
 	 *
 	 * @var string
 	 * @Type("string")

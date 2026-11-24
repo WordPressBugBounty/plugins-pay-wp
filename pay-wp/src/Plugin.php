@@ -44,8 +44,10 @@ class Plugin extends AbstractPlugin implements LoggerAwareInterface, HookableCol
 
 	const WPPAY_REGISTER_URL                    = 'https://wpdesk.link/wppay-plugin-rejestracja';
 	const NONCE_AJAX_ACTION_GET_SINGLE_CURRENCY = 'nonce_wppay_get_single_currency';
-	private const LOGGER_CHANNEL = 'wpdesk-autopay';
+	private const LOGGER_CHANNEL                = 'wpdesk-autopay';
+
 	private GatewaysProxy $gateway_proxy;
+
 	private BlueMediaClientFactory $client_factory;
 
 	/**
@@ -65,19 +67,23 @@ class Plugin extends AbstractPlugin implements LoggerAwareInterface, HookableCol
 		$this->plugin_namespace = $this->plugin_info->get_text_domain();
 
 		$this->client_factory = new BlueMediaClientFactory( $this->logger );
-		$this->gateway_proxy = new GatewaysProxy( $this->client_factory, $this->plugin_url, $this->get_renderer(), $this->logger );
+		$this->gateway_proxy  = new GatewaysProxy( $this->client_factory, $this->plugin_url, $this->get_renderer(), $this->logger );
 	}
 
 	public function init(): void {
 		$this->settings_url = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=wppay' );
 		$this->support_url  = 'https://www.wpdesk.pl/sk/pay-wp-support';
 
-		require_once __DIR__ . "/../vendor_prefixed/guzzlehttp/guzzle/src/functions_include.php";
+		require_once __DIR__ . '/../vendor_prefixed/guzzlehttp/guzzle/src/functions_include.php';
 
-		add_action( 'init', function () {
-			parent::init();
-			add_filter( 'woocommerce_payment_gateways', [ $this, 'register_payment_gateways' ] );
-		}, 0 );
+		add_action(
+			'init',
+			function () {
+				parent::init();
+				add_filter( 'woocommerce_payment_gateways', [ $this, 'register_payment_gateways' ] );
+			},
+			0
+		);
 		add_action( 'woocommerce_blocks_loaded', [ $this, 'register_block_support' ] );
 	}
 
@@ -88,7 +94,7 @@ class Plugin extends AbstractPlugin implements LoggerAwareInterface, HookableCol
 		( new DashboardWidget() )->hooks();
 	}
 
-	public function init_gateways(){
+	public function init_gateways() {
 		$api_handler = new APIHandler( $this->gateway_proxy->get_autopay_gateway(), $this->gateway_proxy->get_subscription_gateway(), $this->logger );
 
 		$this->client_factory->set_settings( $this->gateway_proxy->get_autopay_gateway() );
@@ -126,7 +132,7 @@ class Plugin extends AbstractPlugin implements LoggerAwareInterface, HookableCol
 	 * @return bool
 	 */
 	public static function has_credentials( string $currency = 'PLN' ): bool {
-		$client_factory = new BlueMediaClientFactory();
+		$client_factory       = new BlueMediaClientFactory();
 		$settings             = new Settings();
 		$settings->use_wp_log = false;
 		$client_factory->set_settings( new StandardPaymentGateway( $client_factory, '', ( new SimpleLoggerFactory( self::LOGGER_CHANNEL, $settings ) )->getLogger() ) );
@@ -141,30 +147,48 @@ class Plugin extends AbstractPlugin implements LoggerAwareInterface, HookableCol
 		$current_screen = get_current_screen();
 		$suffix         = ''; //defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min';
 		if ( in_array( $current_screen->id, [ 'woocommerce_page_wc-settings' ] )
-		     && isset( $_GET['tab'] ) && $_GET['tab'] === 'checkout'
-		     && isset( $_GET['section'] ) && $_GET['section'] === 'wppay'
+			&& isset( $_GET['tab'] ) && $_GET['tab'] === 'checkout'
+			&& isset( $_GET['section'] ) && $_GET['section'] === 'wppay'
 		) {
-			wp_register_style( 'wppay_admin_css', $this->get_plugin_assets_url() . 'css/admin' . $suffix . '.css', [],
-				$this->scripts_version );
+			wp_register_style(
+				'wppay_admin_css',
+				$this->get_plugin_assets_url() . 'css/admin' . $suffix . '.css',
+				[],
+				$this->scripts_version
+			);
 			wp_enqueue_style( 'wppay_admin_css' );
-			wp_enqueue_script( 'wppay_admin_js', $this->get_plugin_assets_url() . 'js/admin' . $suffix . '.js',
-				[ 'jquery' ], $this->scripts_version, true );
+			wp_enqueue_script(
+				'wppay_admin_js',
+				$this->get_plugin_assets_url() . 'js/admin' . $suffix . '.js',
+				[ 'jquery' ],
+				$this->scripts_version,
+				true
+			);
 			$protocol = is_ssl() ? 'https://' : 'http://';
-			wp_localize_script( 'wppay_admin_js', 'wppay_admin_object', [
-				'site_url'    => str_replace( $protocol, '', site_url() ),
-				'protocol'    => $protocol,
-				'wppay_nonce' => wp_create_nonce( self::NONCE_AJAX_ACTION_GET_SINGLE_CURRENCY ),
-			] );
+			wp_localize_script(
+				'wppay_admin_js',
+				'wppay_admin_object',
+				[
+					'site_url'    => str_replace( $protocol, '', site_url() ),
+					'protocol'    => $protocol,
+					'wppay_nonce' => wp_create_nonce( self::NONCE_AJAX_ACTION_GET_SINGLE_CURRENCY ),
+				]
+			);
 
-			wp_register_style( 'jquery-ui-style', WC()->plugin_url() . '/assets/css/jquery-ui/jquery-ui.min.css',
-				[], $this->scripts_version );
+			wp_register_style(
+				'jquery-ui-style',
+				WC()->plugin_url() . '/assets/css/jquery-ui/jquery-ui.min.css',
+				[],
+				$this->scripts_version
+			);
 			wp_enqueue_script( 'jquery-ui-accordion' );
 		}
 	}
 
 	public function register_block_support() {
 		if ( class_exists( 'Automattic\WooCommerce\Blocks\Payments\Integrations\AbstractPaymentMethodType' ) ) {
-			add_action( 'woocommerce_blocks_payment_method_type_registration',
+			add_action(
+				'woocommerce_blocks_payment_method_type_registration',
 				function ( \Automattic\WooCommerce\Blocks\Payments\PaymentMethodRegistry $payment_method_registry ) {
 					$payment_method_registry->register( new AutopayBlock( $this->gateway_proxy->get_autopay_gateway(), $this->get_plugin_assets_url() . 'js/checkout-blocks/autopay_block', $this->get_plugin_assets_url() . 'images/icon.svg' ) );
 					$payment_method_registry->register( new BlikBlock( $this->gateway_proxy->get_blik_gateway(), $this->get_plugin_assets_url() . 'js/checkout-blocks/blik_block', $this->get_plugin_assets_url() . 'images/icon-blik.png' ) );
@@ -178,9 +202,9 @@ class Plugin extends AbstractPlugin implements LoggerAwareInterface, HookableCol
 	}
 
 	public function get_logger(): ?LoggerInterface {
-		$logger_enabled = apply_filters( 'autopay_logger_enabled', false);
+		$logger_enabled = apply_filters( 'autopay_logger_enabled', false );
 
-		if(!$logger_enabled){
+		if ( ! $logger_enabled ) {
 			return new NullLogger();
 		}
 		return $this->logger;

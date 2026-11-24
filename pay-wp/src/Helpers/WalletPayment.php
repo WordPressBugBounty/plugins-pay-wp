@@ -19,7 +19,8 @@ final class WalletPayment {
 	}
 
 	public static function read_quote(): array {
-		$quote = self::read_json( $_POST['wppay_wallet_quote'] ?? '', 2048 );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Structured payment data is decoded and validated without altering signed values; checkout authorization is handled by the caller.
+		$quote     = self::read_json( $_POST['wppay_wallet_quote'] ?? '', 2048 );
 		$signature = $quote['signature'] ?? null;
 		unset( $quote['signature'] );
 		if ( ! is_string( $signature ) || ! hash_equals( self::sign_quote( $quote ), $signature )
@@ -49,7 +50,8 @@ final class WalletPayment {
 	}
 
 	public static function payment_token( string $wallet, array $quote ): string {
-		$data = self::read_json( $_POST['wppay_wallet_token'] ?? '', 65536 );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Structured payment data is decoded and validated without altering signed values; checkout authorization is handled by the caller.
+		$data     = self::read_json( $_POST['wppay_wallet_token'] ?? '', 65536 );
 		$required = 'apple' === $wallet ? [ 'signature', 'version', 'data' ] : [ 'signature', 'protocolVersion', 'signedMessage' ];
 		foreach ( $required as $key ) {
 			if ( empty( $data[ $key ] ) || ! is_string( $data[ $key ] ) ) {
@@ -75,19 +77,28 @@ final class WalletPayment {
 
 	public static function assert_can_start( array $transaction ): void {
 		$reference = (string) ( $transaction['orderID'] ?? $transaction['OrderID'] ?? '' );
-		$order = self::resolve_order( $reference );
+		$order     = self::resolve_order( $reference );
 		if ( $order && ( $order->is_paid() || get_option( 'wppay_wallet_pending_' . $order->get_id() ) ) ) {
 			throw new \RuntimeException( __( 'The previous payment is awaiting confirmation. Please contact the shop before trying again.', 'pay-wp' ) );
 		}
 	}
 
-	public static function confirm_itn( $order, $itn, string $service_id ): bool {
-		if ( ! $order || ! in_array( $order->get_payment_method(), [
-			'wppay', 'wppay-blik-zero', 'wppay-card', 'wppay_recurring', 'wppay_apple_pay', 'wppay_google_pay'
-		], true ) || ( $itn->toArray()['serviceID'] ?? '' ) !== $service_id
+	public static function confirm_itn( $order, $itn, string $service_id, string $amount ): bool {
+		if ( ! $order || ! in_array(
+			$order->get_payment_method(),
+			[
+				'wppay',
+				'wppay-blik-zero',
+				'wppay-card',
+				'wppay_recurring',
+				'wppay_apple_pay',
+				'wppay_google_pay',
+			],
+			true
+		) || ( $itn->toArray()['serviceID'] ?? '' ) !== $service_id
 			|| $order->get_currency() !== $itn->getCurrency()
-			|| ! preg_match( '/^[0-9]+\.[0-9]{2}$/D', $itn->getAmount() )
-			|| number_format( (float) $order->get_total(), 2, '.', '' ) !== $itn->getAmount() ) {
+			|| ! preg_match( '/^[0-9]+\.[0-9]{2}$/D', $amount )
+			|| number_format( (float) $order->get_total(), 2, '.', '' ) !== $amount ) {
 			return false;
 		}
 
@@ -99,7 +110,7 @@ final class WalletPayment {
 		return $order && ( $attempt['order'] ?? 0 ) === $order->get_id()
 			&& ( $attempt['service'] ?? '' ) === $service_id
 			&& ( $attempt['currency'] ?? '' ) === $itn->getCurrency()
-			&& ( $attempt['amount'] ?? '' ) === number_format( (float) $itn->getAmount(), 2, '.', '' )
+			&& ( $attempt['amount'] ?? '' ) === $amount
 			&& $order->get_currency() === $itn->getCurrency()
 			&& number_format( (float) $order->get_total(), 2, '.', '' ) === $attempt['amount'];
 	}

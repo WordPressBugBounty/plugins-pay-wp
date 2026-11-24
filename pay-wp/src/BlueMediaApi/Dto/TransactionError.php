@@ -5,6 +5,7 @@ namespace WPDesk\GatewayWPPay\BlueMediaApi\Dto;
 use WPPayVendor\JMS\Serializer\Annotation\Type;
 
 class TransactionError extends AbstractDto {
+
 	/**
 	 * @var string
 	 * @Type("integer")

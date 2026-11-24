@@ -8,11 +8,13 @@ use WPPayVendor\BlueMedia\Hash\HashableInterface;
 use WPPayVendor\BlueMedia\Serializer\SerializableInterface;
 
 final class ItnMessage implements HashableInterface, SerializableInterface {
+
 	private Itn $itn;
+
 	private array $hash_data;
 
 	private function __construct( Itn $itn, array $hash_data ) {
-		$this->itn = $itn;
+		$this->itn       = $itn;
 		$this->hash_data = $hash_data;
 	}
 
@@ -45,7 +47,7 @@ final class ItnMessage implements HashableInterface, SerializableInterface {
 			$document = new \DOMDocument();
 			if ( ! $document->loadXML( $payload, LIBXML_NONET ) || $document->doctype
 				|| ! $document->schemaValidate( __DIR__ . '/itn.xsd' ) ) {
-				$error = libxml_get_last_error();
+				$error   = libxml_get_last_error();
 				$element = '';
 				if ( $error && preg_match( "/Element '([a-zA-Z][a-zA-Z0-9]*)'/", $error->message, $matches ) ) {
 					$element = $matches[1];
@@ -61,14 +63,31 @@ final class ItnMessage implements HashableInterface, SerializableInterface {
 			libxml_use_internal_errors( $previous );
 		}
 		$xpath = new \DOMXPath( $document );
-		$data = [ 'serviceID' => $xpath->evaluate( 'string(/transactionList/serviceID)' ) ];
+		$data  = [ 'serviceID' => $xpath->evaluate( 'string(/transactionList/serviceID)' ) ];
 		// Autopay hash order: https://developers.autopay.pl/pdf?documentId=384 (ITN and additional ITN fields).
 		foreach ( [
-			'orderID', 'remoteID', 'amount', 'currency', 'gatewayID', 'paymentDate', 'paymentStatus', 'paymentStatusDetails',
-			'addressIP', 'customerNumber', 'title',
-			'customerData/fName', 'customerData/lName', 'customerData/streetName', 'customerData/streetHouseNo',
-			'customerData/streetStaircaseNo', 'customerData/streetPremiseNo', 'customerData/postalCode',
-			'customerData/city', 'customerData/nrb', 'customerData/senderData'
+			'orderID',
+			'remoteID',
+			'amount',
+			'currency',
+			'gatewayID',
+			'paymentDate',
+			'paymentStatus',
+			'paymentStatusDetails',
+			'addressIP',
+			'customerNumber',
+			'title',
+			'customerData/fName',
+			'customerData/lName',
+			'customerData/streetName',
+			'customerData/streetHouseNo',
+			'customerData/streetStaircaseNo',
+			'customerData/streetPremiseNo',
+			'customerData/postalCode',
+			'customerData/city',
+			'customerData/nrb',
+			'customerData/senderData',
+			'startAmount',
 		] as $field ) {
 			$value = $xpath->evaluate( 'string(/transactionList/transactions/transaction/' . $field . ')' );
 			if ( '' !== $value ) {

@@ -9,12 +9,19 @@ use WPPayVendor\WPDesk\View\Renderer\Renderer;
 final class GatewaysProxy {
 
 	private StandardPaymentGateway $autopay_gateway;
+
 	private BlikZeroEmbedGateway $blik_gateway;
+
 	private SubscriptionGateway $subscription_gateway;
+
 	private array $wallet_gateways = [];
+
 	private BlueMediaClientFactory $client_factory;
+
 	private string $plugin_url;
+
 	private LoggerInterface $logger;
+
 	private Renderer $renderer;
 
 	public function __construct( BlueMediaClientFactory $client_factory, string $plugin_url, Renderer $renderer, LoggerInterface $logger ) {

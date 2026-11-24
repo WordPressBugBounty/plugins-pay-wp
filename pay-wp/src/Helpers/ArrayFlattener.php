@@ -17,5 +17,4 @@ class ArrayFlattener {
 
 		return $result;
 	}
-
 }

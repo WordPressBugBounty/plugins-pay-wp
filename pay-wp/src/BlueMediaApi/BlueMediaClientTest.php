@@ -2,8 +2,8 @@
 
 namespace WPDesk\GatewayWPPay\BlueMediaApi;
 
-
 class BlueMediaClientTest extends BlueMediaClient {
+
 	protected bool $sandbox = true;
 
 	protected function get_wallet_api_address(): string {

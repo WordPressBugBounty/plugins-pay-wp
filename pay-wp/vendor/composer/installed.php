@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'wpdesk/gateway-wp-pay',
-        'pretty_version' => '2.3.2',
-        'version' => '2.3.2.0',
-        'reference' => '4f8e0b374fbd8c4c86934e6f0722299d937921da',
+        'pretty_version' => '2.3.3',
+        'version' => '2.3.3.0',
+        'reference' => '6009d24f98bb2f1b5ac9162540bc4d3f3d1585a7',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -20,9 +20,9 @@
             'dev_requirement' => false,
         ),
         'doctrine/deprecations' => array(
-            'pretty_version' => '1.1.6',
-            'version' => '1.1.6.0',
-            'reference' => 'd4fe3e6fd9bb9e72557a19674f44d8ac7db4c6ca',
+            'pretty_version' => '1.2.0',
+            'version' => '1.2.0.0',
+            'reference' => 'd2e16653a734c8784c1851ad68b02f997b53ca82',
             'type' => 'library',
             'install_path' => __DIR__ . '/../doctrine/deprecations',
             'aliases' => array(),
@@ -74,9 +74,9 @@
             'dev_requirement' => false,
         ),
         'wpdesk/gateway-wp-pay' => array(
-            'pretty_version' => '2.3.2',
-            'version' => '2.3.2.0',
-            'reference' => '4f8e0b374fbd8c4c86934e6f0722299d937921da',
+            'pretty_version' => '2.3.3',
+            'version' => '2.3.3.0',
+            'reference' => '6009d24f98bb2f1b5ac9162540bc4d3f3d1585a7',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

@@ -2,7 +2,7 @@
 
 namespace WPDesk\GatewayWPPay\Blocks;
 
-use \Automattic\WooCommerce\Blocks\Payments\Integrations\AbstractPaymentMethodType;
+use Automattic\WooCommerce\Blocks\Payments\Integrations\AbstractPaymentMethodType;
 
 
 abstract class PaymentBlock extends AbstractPaymentMethodType {
@@ -48,7 +48,7 @@ abstract class PaymentBlock extends AbstractPaymentMethodType {
 		$block_assets_path     = $this->script_url . self::ASSET_FILE_SUFFIX;
 
 		$script_asset            = file_exists( $block_assets_path )
-			? require( $block_assets_path )
+			? require $block_assets_path
 			: [
 				'dependencies' => [],
 				'version'      => self::SCRIPT_VERSION,
@@ -74,5 +74,4 @@ abstract class PaymentBlock extends AbstractPaymentMethodType {
 			'icon_url'    => $this->icon_url,
 		];
 	}
-
 }

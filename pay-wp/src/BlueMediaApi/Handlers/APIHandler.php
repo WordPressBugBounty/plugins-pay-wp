@@ -15,7 +15,9 @@ class APIHandler implements Hookable {
 	private const TYPE_KEY    = 'type';
 
 	private StandardPaymentGateway $standard_payment_gateway;
+
 	private SubscriptionGateway $subscription_gateway;
+
 	private LoggerInterface $logger;
 
 	public function __construct( StandardPaymentGateway $standard_payment_gateway, SubscriptionGateway $subscription_gateway, LoggerInterface $logger ) {
@@ -29,8 +31,8 @@ class APIHandler implements Hookable {
 	}
 
 	public function check_autopay_response() {
-		$type = sanitize_text_field( $_GET[ self::TYPE_KEY ] );
-		$this->logger->debug(print_r($_GET, true ));
+		$type = sanitize_text_field( wp_unslash( $_GET[ self::TYPE_KEY ] ?? '' ) );
+		$this->logger->debug( print_r( $_GET, true ) );
 
 		switch ( $type ) {
 			case self::ITN_TYPE:
@@ -45,6 +47,4 @@ class APIHandler implements Hookable {
 				break;
 		}
 	}
-
-
 }

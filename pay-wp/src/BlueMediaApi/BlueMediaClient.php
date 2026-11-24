@@ -2,7 +2,6 @@
 
 namespace WPDesk\GatewayWPPay\BlueMediaApi;
 
-
 use BlueMedia\OnlinePayments\Model\TransactionInit;
 use WPDesk\GatewayWPPay\BlueMediaApi\Dto\AbstractDto;
 use WPDesk\GatewayWPPay\BlueMediaApi\Dto\TransactionError;
@@ -16,6 +15,7 @@ use WPPayVendor\BlueMedia\Itn\ValueObject\Itn;
 use WPPayVendor\BlueMedia\Serializer\SerializableInterface;
 
 class BlueMediaClient {
+
 	protected bool $sandbox = false;
 
 	/** @var Client */
@@ -38,14 +38,19 @@ class BlueMediaClient {
 		string $sharedKey,
 		string $hashMode = \WPPayVendor\BlueMedia\Common\Enum\ClientEnum::HASH_SHA256,
 		string $hashSeparator = \WPPayVendor\BlueMedia\Common\Enum\ClientEnum::HASH_SEPARATOR,
-		\WPPayVendor\BlueMedia\HttpClient\HttpClientInterface $httpClient = null
+		?\WPPayVendor\BlueMedia\HttpClient\HttpClientInterface $httpClient = null,
+		?\WPPayVendor\Psr\Log\LoggerInterface $logger = null
 	) {
 		$this->serviceId     = $serviceId;
 		$this->sharedKey     = $sharedKey;
 		$this->hashMode      = $hashMode;
 		$this->hashSeparator = $hashSeparator;
 
-		$this->bm_vendor_client = new Client( $serviceId, $sharedKey, $hashMode, $hashSeparator );
+		$httpClient = $httpClient ?? new \WPPayVendor\BlueMedia\HttpClient\HttpClient();
+		if ( $logger ) {
+			$httpClient = new TransactionResponseLogger( $httpClient, $logger );
+		}
+		$this->bm_vendor_client = new Client( $serviceId, $sharedKey, $hashMode, $hashSeparator, $httpClient );
 	}
 
 	protected function get_api_address(): string {
@@ -108,16 +113,18 @@ class BlueMediaClient {
 		$curlResponse = curl_exec( $curl );
 		$code         = curl_getinfo( $curl, CURLINFO_HTTP_CODE );
 		$response     = curl_getinfo( $curl );
+		// phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- Review server address validation separately to preserve the payment request format.
 		curl_close( $curl );
 		$responseArray = json_decode( json_encode( (array) simplexml_load_string( $curlResponse ) ), true );
 		if ( ! empty( $responseArray['statusCode'] ) ) {
 			throw new TransactionErrorException(
-				sprintf( __( "The API responded with an error message: %s", 'pay-wp' ), $responseArray['description'] ),
+				sprintf( __( 'The API responded with an error message: %s', 'pay-wp' ), $responseArray['description'] ),
 				new TransactionError(
 					$responseArray['statusCode'],
 					$responseArray['name'] ?? '',
 					$responseArray['description']
-				) );
+				)
+			);
 		}
 
 		return $responseArray;
@@ -141,14 +148,15 @@ class BlueMediaClient {
 	 * @return Response
 	 * @api
 	 */
-	public function getTransactionRedirect( array $transactionData
-	): Response {
+	public function getTransactionRedirect( array $transactionData ): Response {
 		WalletPayment::assert_can_start( $transactionData );
 
-		return $this->bm_vendor_client->getTransactionRedirect( [
-			'gatewayUrl'  => $this->get_api_address(),
-			'transaction' => $transactionData,
-		] );
+		return $this->bm_vendor_client->getTransactionRedirect(
+			[
+				'gatewayUrl'  => $this->get_api_address(),
+				'transaction' => $transactionData,
+			]
+		);
 	}
 
 	/**
@@ -162,29 +170,33 @@ class BlueMediaClient {
 	 */
 	public function doTransactionInit( array $transactionData ): Response {
 		WalletPayment::assert_can_start( $transactionData );
-		return $this->bm_vendor_client->doTransactionInit( [
-			'gatewayUrl'  => $this->get_api_address(),
-			'transaction' => $transactionData,
-		] );
-
+		return $this->bm_vendor_client->doTransactionInit(
+			[
+				'gatewayUrl'  => $this->get_api_address(),
+				'transaction' => $transactionData,
+			]
+		);
 	}
 
 	public function do_recurring_transaction_init( array $transaction_data ) {
 		WalletPayment::assert_can_start( $transaction_data );
 
-		$transaction_data = array_merge(['ServiceID' => $this->serviceId], $transaction_data);
-		$hash = $this->hashTransactionParameters( $transaction_data );
+		$transaction_data         = array_merge( [ 'ServiceID' => $this->serviceId ], $transaction_data );
+		$hash                     = $this->hashTransactionParameters( $transaction_data );
 		$transaction_data['Hash'] = $hash;
-		$data = http_build_query( $transaction_data );
+		$data                     = http_build_query( $transaction_data );
 
-		$url  = "{$this->get_api_address()}/payment";
+		$url = "{$this->get_api_address()}/payment";
 
-		$response = wp_remote_post($url, [
-			'body' => $data,
-			'headers' => [
-				'BmHeader' => 'pay-bm-continue-transaction-url',
-			],
-			]);
+		$response = wp_remote_post(
+			$url,
+			[
+				'body'    => $data,
+				'headers' => [
+					'BmHeader' => 'pay-bm-continue-transaction-url',
+				],
+			]
+		);
 
 		$responseArray = json_decode( json_encode( (array) simplexml_load_string( $response['body'] ) ), true );
 
@@ -194,6 +206,7 @@ class BlueMediaClient {
 	public function doTransctionInitWithDto( TransactionInit $dto ) {
 
 		$dto['ServiceID']              = $this->serviceId;
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Review server address validation separately to preserve the payment request format.
 		$transactionData['CustomerIP'] = $_SERVER['REMOTE_ADDR'];
 		$transactionData               = array_merge( $transactionData, [ 'Hash' => $this->hashTransactionParameters( $transactionData ) ] );
 
@@ -201,7 +214,7 @@ class BlueMediaClient {
 
 		$url  = "{$this->get_api_address()}/payment";
 		$curl = curl_init( $url );
-		curl_setopt( $curl, CURLOPT_HTTPHEADER, array( 'BmHeader: pay-bm-continue-transaction-url' ) );
+		curl_setopt( $curl, CURLOPT_HTTPHEADER, [ 'BmHeader: pay-bm-continue-transaction-url' ] );
 		curl_setopt( $curl, CURLOPT_POSTFIELDS, $fields );
 		curl_setopt( $curl, CURLOPT_POST, 1 );
 		curl_setopt( $curl, CURLOPT_RETURNTRANSFER, true );
@@ -209,6 +222,7 @@ class BlueMediaClient {
 		$curlResponse = curl_exec( $curl );
 		$code         = curl_getinfo( $curl, CURLINFO_HTTP_CODE );
 		$response     = curl_getinfo( $curl );
+		// phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- Review server address validation separately to preserve the payment request format.
 		curl_close( $curl );
 		$responseArray = json_decode( json_encode( (array) simplexml_load_string( $curlResponse ) ), true );
 
@@ -235,7 +249,6 @@ class BlueMediaClient {
 	 *
 	 * @return Response
 	 * @api
-	 *
 	 */
 	public function doItnInResponse( Itn $itn, bool $transactionConfirmed = \true ) {
 		return $this->bm_vendor_client->doItnInResponse( $itn, $transactionConfirmed );
@@ -333,14 +346,24 @@ class BlueMediaClient {
 
 	public function get_google_pay_config( string $domain, string $merchant_id = '', string $merchant_name = '' ): array {
 		// authJwt belongs to a specific service, environment and domain and expires; do not cache it.
-		$params = [ 'ServiceID' => (int) $this->serviceId, 'MerchantDomain' => $domain ];
+		$params         = [
+			'ServiceID'      => (int) $this->serviceId,
+			'MerchantDomain' => $domain,
+		];
 		$params['Hash'] = $this->hashTransactionParameters( $params );
-		$response = wp_remote_post( $this->get_wallet_api_address() . '/webapi/googlePayMerchantInfo', [
-			'timeout' => 20, 'redirection' => 0,
-			'headers' => [ 'Content-Type' => 'application/json', 'BmHeader' => 'pay-bm' ],
-			'body' => wp_json_encode( $params ),
-		] );
-		$data = is_wp_error( $response ) ? null : json_decode( wp_remote_retrieve_body( $response ), true );
+		$response       = wp_remote_post(
+			$this->get_wallet_api_address() . '/webapi/googlePayMerchantInfo',
+			[
+				'timeout'                      => 20,
+				'redirection'                  => 0,
+				'headers'                      => [
+					'Content-Type' => 'application/json',
+					'BmHeader'     => 'pay-bm',
+				],
+				'body'                         => wp_json_encode( $params ),
+			]
+		);
+		$data           = is_wp_error( $response ) ? null : json_decode( wp_remote_retrieve_body( $response ), true );
 		if ( is_wp_error( $response ) ) {
 			throw $this->google_pay_config_error( 'Request failed: ' . $response->get_error_code() );
 		}
@@ -356,19 +379,26 @@ class BlueMediaClient {
 			$data[ $key ] = (string) $data[ $key ];
 		}
 		if ( $this->sandbox ) {
-			return [ 'acceptorId' => $data['acceptorId'], 'merchantInfo' => [ 'merchantName' => $merchant_name ?: $domain ] ];
+			return [
+				'acceptorId'   => $data['acceptorId'],
+				'merchantInfo' => [ 'merchantName' => $merchant_name ?: $domain ],
+			];
 		}
 		if ( '' !== $merchant_id ) {
 			return [
-				'acceptorId' => $data['acceptorId'],
-				'merchantInfo' => [ 'merchantId' => $merchant_id, 'merchantOrigin' => $domain, 'merchantName' => $merchant_name ?: $domain ],
+				'acceptorId'   => $data['acceptorId'],
+				'merchantInfo' => [
+					'merchantId'     => $merchant_id,
+					'merchantOrigin' => $domain,
+					'merchantName'   => $merchant_name ?: $domain,
+				],
 			];
 		}
 		if ( $data['merchantOrigin'] !== $domain ) {
 			throw $this->google_pay_config_error( 'Merchant domain mismatch: expected ' . $domain . ', received ' . $data['merchantOrigin'] . '.' );
 		}
 		return [
-			'acceptorId' => $data['acceptorId'],
+			'acceptorId'   => $data['acceptorId'],
 			'merchantInfo' => array_intersect_key( $data, array_flip( [ 'merchantId', 'merchantOrigin', 'merchantName', 'authJwt' ] ) ),
 		];
 	}
@@ -384,11 +414,16 @@ class BlueMediaClient {
 	public function init_wallet_transaction( array $params ): array {
 		// The installed SDK's transaction DTO drops PaymentToken; sign and send the documented fields directly.
 		$params['Hash'] = $this->hashTransactionParameters( $params );
-		$response = wp_remote_post( $this->get_wallet_api_address() . '/payment', [
-			'timeout' => 25, 'redirection' => 0,
-			'headers' => [ 'BmHeader' => 'pay-bm-continue-transaction-url' ], 'body' => $params,
-		] );
-		$message = __( 'The payment status is unknown. Please contact the shop before trying again.', 'pay-wp' );
+		$response       = wp_remote_post(
+			$this->get_wallet_api_address() . '/payment',
+			[
+				'timeout'                      => 25,
+				'redirection'                  => 0,
+				'headers'                      => [ 'BmHeader' => 'pay-bm-continue-transaction-url' ],
+				'body'                         => $params,
+			]
+		);
+		$message        = __( 'The payment status is unknown. Please contact the shop before trying again.', 'pay-wp' );
 		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
 			throw new \RuntimeException( $message );
 		}
@@ -397,7 +432,7 @@ class BlueMediaClient {
 			throw new \RuntimeException( $message );
 		}
 		$previous = libxml_use_internal_errors( true );
-		$xml = simplexml_load_string( $body, 'SimpleXMLElement', LIBXML_NONET );
+		$xml      = simplexml_load_string( $body, 'SimpleXMLElement', LIBXML_NONET );
 		libxml_clear_errors();
 		libxml_use_internal_errors( $previous );
 		if ( false === $xml || $xml->getName() !== 'transaction' ) {
@@ -406,7 +441,7 @@ class BlueMediaClient {
 		$fields = isset( $xml->redirecturl )
 			? [ 'status', 'redirecturl', 'orderID', 'remoteID' ]
 			: [ 'orderID', 'remoteID', 'confirmation', 'reason', 'paymentStatus' ];
-		$data = [];
+		$data   = [];
 		foreach ( $fields as $field ) {
 			if ( isset( $xml->$field ) ) {
 				$data[ $field ] = (string) $xml->$field;

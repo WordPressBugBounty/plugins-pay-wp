@@ -6,6 +6,7 @@ use WPPayVendor\JMS\Serializer\Annotation\Type;
 use WPPayVendor\JMS\Serializer\Annotation\AccessorOrder;
 
 class TransactionRefund extends AbstractDto {
+
 	/**
 	 * Transaction service id.
 	 *

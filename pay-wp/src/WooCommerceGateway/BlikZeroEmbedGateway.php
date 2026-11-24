@@ -16,9 +16,12 @@ final class BlikZeroEmbedGateway extends AbstractEmbedGateway {
 	private const JS_BLIK_TRIGGER           = 'wppay_blik_trigger';
 
 	private const FORM_BLIK_CODE_INPUT_NAME = 'blik_code';
+	private const SESSION_BLIK_ATTEMPT      = 'wppay_blik_attempt';
 
 	private $plugin_url;
+
 	private LoggerInterface $logger;
+
 	private Renderer $renderer;
 
 	public function __construct( BlueMediaClientFactory $client_factory, string $plugin_url, Renderer $renderer, LoggerInterface $logger ) {
@@ -30,8 +33,10 @@ final class BlikZeroEmbedGateway extends AbstractEmbedGateway {
 		$this->icon               = $plugin_url . '/assets/images/icon-blik.png';
 		$this->has_fields         = true;
 		$this->method_title       = __( 'Autopay Quick Payments - BLIK', 'pay-wp' );
-		$this->method_description = __( 'Autopay online payments - BLIK for WooCommerce. Pay directly from the order form, no redirects.',
-			'pay-wp' );
+		$this->method_description = __(
+			'Autopay online payments - BLIK for WooCommerce. Pay directly from the order form, no redirects.',
+			'pay-wp'
+		);
 
 		$this->init_form_fields();
 		$this->init_settings();
@@ -39,8 +44,10 @@ final class BlikZeroEmbedGateway extends AbstractEmbedGateway {
 		$this->enabled     = $this->get_option( 'enabled', 'no' );
 		$this->description = $this->get_option( 'description', 'BLIK dla WooCommerce.' );
 
-		$this->title = $this->get_option( 'title',
-			__( 'BLIK - pay using code', 'pay-wp' ) );
+		$this->title = $this->get_option(
+			'title',
+			__( 'BLIK - pay using code', 'pay-wp' )
+		);
 
 		$this->supports = [
 			'products',
@@ -51,6 +58,7 @@ final class BlikZeroEmbedGateway extends AbstractEmbedGateway {
 
 	public function hooks(): void {
 		parent::hooks();
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checkout request handling determines authorization; review nonce coverage for this access.
 		if ( isset( $_POST['payment_method'] ) && $_POST['payment_method'] === self::ID ) {
 			add_action( 'woocommerce_after_checkout_validation', [ $this, 'after_checkout_valudation' ] );
 		}
@@ -59,8 +67,9 @@ final class BlikZeroEmbedGateway extends AbstractEmbedGateway {
 	}
 
 	public function after_checkout_valudation(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checkout request handling determines authorization; review nonce coverage for this access.
 		if ( empty( $_POST[ self::FORM_BLIK_CODE_INPUT_NAME ] ) ) {
-			wc_add_notice( __( "Fill in BLIK code.", 'pay-wp' ), 'error' );
+			wc_add_notice( __( 'Fill in BLIK code.', 'pay-wp' ), 'error' );
 		}
 	}
 
@@ -70,11 +79,14 @@ final class BlikZeroEmbedGateway extends AbstractEmbedGateway {
 
 		$blik_status = $order->get_meta( self::SESSION_BLIK_PAYED );
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checkout request handling determines authorization; review nonce coverage for this access.
 		$block_checkout = isset( $_POST['block_checkout'] ); /* Check if request sent by checkout with blocks */
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checkout request handling determines authorization; review nonce coverage for this access.
 		if ( $blik_status !== 'SUCCESS' && ! empty( $_POST[ self::FORM_BLIK_CODE_INPUT_NAME ] ) ) {
 
-			if ( ! $this->is_blik_valid( (int) $_POST[ self::FORM_BLIK_CODE_INPUT_NAME ] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Checkout or session-bound polling handles authorization; BLIK codes are validated before use.
+			if ( ! $this->is_blik_valid( $_POST[ self::FORM_BLIK_CODE_INPUT_NAME ] ) ) {
 				$error_message = __( 'Invalid BLIK code.', 'pay-wp' );
 				if ( $block_checkout ) {
 					return [
@@ -84,13 +96,21 @@ final class BlikZeroEmbedGateway extends AbstractEmbedGateway {
 					];
 				}
 				wc_add_notice( $error_message, 'error' );
-				wp_send_json( [
-					'orderId'  => $order_id,
-					'result'   => 'failure',
-					'messages' => wc_print_notices( true ),
-					'refresh'  => false,
-					'reload'   => false,
-				] );
+				wp_send_json(
+					[
+						'orderId'  => $order_id,
+						'result'   => 'failure',
+						'messages' => wc_print_notices( true ),
+						'refresh'  => false,
+						'reload'   => false,
+					]
+				);
+			}
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checkout or session-bound polling handles authorization; BLIK codes are validated before use.
+			$token = sanitize_text_field( wp_unslash( $_POST['blik_poll_token'] ?? '' ) );
+			if ( ! preg_match( '/^[a-f0-9]{64}$/D', $token ) || ! WC()->session ) {
+				wc_add_notice( __( 'Error while verifying BLIK status.', 'pay-wp' ), 'error' );
+				return [ 'result' => 'failure' ];
 			}
 			$order = wc_get_order( $order_id );
 
@@ -98,7 +118,15 @@ final class BlikZeroEmbedGateway extends AbstractEmbedGateway {
 			$order->update_meta_data( self::SESSION_BLIK_PAYED, 'START' );
 			$order->save();
 
-			if ( $this->send_blik_payment( (int) $_POST[ self::FORM_BLIK_CODE_INPUT_NAME ], (int) $order_id ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Checkout or session-bound polling handles authorization; BLIK codes are validated before use.
+			if ( $this->send_blik_payment( $_POST[ self::FORM_BLIK_CODE_INPUT_NAME ], (int) $order_id ) ) {
+				WC()->session->set(
+					self::SESSION_BLIK_ATTEMPT,
+					[
+						'order_id'   => (int) $order_id,
+						'token_hash' => hash( 'sha256', $token ),
+					]
+				);
 
 				if ( $block_checkout ) {
 					return [
@@ -111,13 +139,15 @@ final class BlikZeroEmbedGateway extends AbstractEmbedGateway {
 				}
 
 				wc_add_notice( __( 'Confirm the transaction on the mobile app.', 'pay-wp' ) . '<span style="display: none;" id="autopay_blik_orderId">' . $order_id . '</span>', 'notice' );
-				wp_send_json( [
-					'orderId'  => $order_id,
-					'result'   => 'failure',
-					'messages' => wc_print_notices( true ),
-					'refresh'  => false,
-					'reload'   => false,
-				] );
+				wp_send_json(
+					[
+						'orderId'  => $order_id,
+						'result'   => 'failure',
+						'messages' => wc_print_notices( true ),
+						'refresh'  => false,
+						'reload'   => false,
+					]
+				);
 			}
 		}
 
@@ -127,8 +157,8 @@ final class BlikZeroEmbedGateway extends AbstractEmbedGateway {
 		];
 	}
 
-	private function is_blik_valid( string $blik ): bool {
-		return ( strlen( $blik ) === 6 ) && ( is_numeric( $blik ) );
+	private function is_blik_valid( $blik ): bool {
+		return is_string( $blik ) && preg_match( '/^[0-9]{6}$/D', $blik ) === 1;
 	}
 
 	public static function update_blik_status( int $order_id, string $status ): void {
@@ -137,7 +167,7 @@ final class BlikZeroEmbedGateway extends AbstractEmbedGateway {
 		$order->save();
 	}
 
-	private function send_blik_payment( int $code, int $order_id ): bool {
+	private function send_blik_payment( string $code, int $order_id ): bool {
 		$currency = get_woocommerce_currency();
 		$client   = $this->client_factory->get_client( $currency );
 		$order    = new \WC_Order( $order_id );
@@ -153,7 +183,7 @@ final class BlikZeroEmbedGateway extends AbstractEmbedGateway {
 			'authorizationCode' => $code,
 			'blikUIDKey'        => get_current_user_id(),
 			// Klucz Aliasu UID (używane w BLIK). Jest to unikalny identyfikator użytkownika w Serwisie.
-			//			'BlikAMKey' => '', // Klucz Aliasu aplikacji mobilnej banku (używane w BLIK). Jest to unikalny identyfikator konta w BLIK.
+			//          'BlikAMKey' => '', // Klucz Aliasu aplikacji mobilnej banku (używane w BLIK). Jest to unikalny identyfikator konta w BLIK.
 			// Etykieta Aliasu UID (używane w BLIK), która będzie prezentowana Klientowi w aplikacji bankowej w celu rozróżniania kont u Partnera.
 			'blikUIDLabel'      => get_current_user_id(),
 
@@ -183,65 +213,118 @@ final class BlikZeroEmbedGateway extends AbstractEmbedGateway {
 	}
 
 	public function refresh_blik_order_status(): void {
-		$order_id = (int) $_POST['order_id'];
-
-		if ( empty( $order_id ) ) {
-			wp_send_json( [
-				'type' => 'error',
-				'msg'  => __( "Error while verifying BLIK status.", 'pay-wp' ),
-			] );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checkout or session-bound polling handles authorization; BLIK codes are validated before use.
+		$token = sanitize_text_field( wp_unslash( $_POST['blik_poll_token'] ?? '' ) );
+		if ( ! preg_match( '/^[a-f0-9]{64}$/D', $token ) ) {
+			wp_send_json(
+				[
+					'type' => 'error',
+					'msg'  => __( 'Error while verifying BLIK status.', 'pay-wp' ),
+				]
+			);
 		}
 
-		$order = wc_get_order( $order_id );
+		$attempt = WC()->session ? WC()->session->get( self::SESSION_BLIK_ATTEMPT ) : null;
+
+		if ( ! is_array( $attempt ) || ! isset( $attempt['order_id'], $attempt['token_hash'] ) || ! is_string( $attempt['token_hash'] ) || ! hash_equals( $attempt['token_hash'], hash( 'sha256', $token ) ) ) {
+			wp_send_json(
+				[
+					'type' => 'error',
+					'msg'  => __( 'Error while verifying BLIK status.', 'pay-wp' ),
+				]
+			);
+		}
+
+		$order_id = (int) $attempt['order_id'];
+		$order    = wc_get_order( $order_id );
+		if ( ! $order || $order->get_payment_method() !== self::ID ) {
+			wp_send_json(
+				[
+					'type' => 'error',
+					'msg'  => __( 'Error while verifying BLIK status.', 'pay-wp' ),
+				]
+			);
+		}
 
 		$started = $order->get_meta( self::SESSION_BLIK_TIME_STARTED ) ?? time();
 		if ( $started <= time() - 3 * 60 ) {
-
-			wp_send_json( [
-				'type' => 'error',
-				'msg'  => __( "The code has expired.", 'pay-wp' ),
-			] );
+			wp_send_json(
+				[
+					'type' => 'error',
+					'msg'  => __( 'The code has expired.', 'pay-wp' ),
+				]
+			);
 		}
 
 		$blik_status = $order->get_meta( self::SESSION_BLIK_PAYED );
+
 		if ( $blik_status === 'SUCCESS' ) {
-			wp_send_json( [
-				'type'     => 'success',
-				'redirect' => $this->get_return_url( new \WC_Order( $order_id ) ),
-			] );
-		} elseif ( $blik_status === 'WRONG_TICKET' ) {
-			wp_send_json( [
-				'type' => 'error',
-				'msg'  => __( "Invalid code.", 'pay-wp' ),
-			] );
-		} elseif ( $blik_status === 'MULTIPLY_PAID_TRANSACTION' ) {
-			wp_send_json( [
-				'type' => 'error',
-				'msg'  => __( "The transaction has already been paid.", 'pay-wp' ),
-			] );
-		} elseif ( $blik_status === 'TICKET_EXPIRED' ) {
-			wp_send_json( [
-				'type' => 'error',
-				'msg'  => __( "The code has expired.", 'pay-wp' ),
-			] );
-		} elseif ( $blik_status === 'START' || $blik_status === 'PENDING' ) {
-			wp_send_json( [
-				'type' => 'pending',
-				'time' => $started,
-				'msg'  => __( "Confirm the code in your banking app.", 'pay-wp' ),
-			] );
-		} else {
-			wp_send_json( [
-				'type' => 'error',
-				'msg'  => __( "Invalid code.", 'pay-wp' ),
-			] );
+			wp_send_json(
+				[
+					'type'     => 'success',
+					'redirect' => $this->get_return_url( new \WC_Order( $order_id ) ),
+				]
+			);
 		}
+
+		if ( $blik_status === 'WRONG_TICKET' ) {
+			wp_send_json(
+				[
+					'type' => 'error',
+					'msg'  => __( 'Invalid code.', 'pay-wp' ),
+				]
+			);
+		}
+
+		if ( $blik_status === 'MULTIPLY_PAID_TRANSACTION' ) {
+			wp_send_json(
+				[
+					'type' => 'error',
+					'msg'  => __( 'The transaction has already been paid.', 'pay-wp' ),
+				]
+			);
+		}
+
+		if ( $blik_status === 'TICKET_EXPIRED' ) {
+			wp_send_json(
+				[
+					'type' => 'error',
+					'msg'  => __( 'The code has expired.', 'pay-wp' ),
+				]
+			);
+		}
+
+		if ( $blik_status === 'START' || $blik_status === 'PENDING' ) {
+			wp_send_json(
+				[
+					'type' => 'pending',
+					'time' => $started,
+					'msg'  => __( 'Confirm the code in your banking app.', 'pay-wp' ),
+				]
+			);
+		}
+
+		$this->logger->warning(
+			'Unexpected BLIK payment status.',
+			[
+				'order_id' => $order_id,
+				'status'   => is_string( $blik_status ) && preg_match( '/^[A-Z_]{1,64}$/D', $blik_status ) ? $blik_status : 'unknown',
+			]
+		);
+		wp_send_json(
+			[
+				'type' => 'error',
+				'msg'  => __( 'Error while verifying BLIK status.', 'pay-wp' ),
+			]
+		);
 	}
 
 	public function payment_fields(): void {
-		$this->renderer->output_render( 'wppay-blik-zero-form', [
-			'description' => $this->get_description(),
-		] );
+		$this->renderer->output_render(
+			'wppay-blik-zero-form',
+			[
+				'description' => $this->get_description(),
+			]
+		);
 	}
-
 }

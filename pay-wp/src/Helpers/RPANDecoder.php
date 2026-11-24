@@ -12,7 +12,6 @@ class RPANDecoder {
 			return [];
 		}
 
-
 		return DataConverter::simplexml_to_array( $xml_data );
 	}
 }

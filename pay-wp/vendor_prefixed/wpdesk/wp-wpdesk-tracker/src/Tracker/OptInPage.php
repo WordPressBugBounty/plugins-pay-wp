@@ -2,7 +2,6 @@
 
 namespace WPPayVendor\WPDesk\Tracker;
 
-use WPPayVendor\WPDesk\PluginBuilder\Plugin\Hookable;
 use WPPayVendor\WPDesk\View\Renderer\SimplePhpRenderer;
 use WPPayVendor\WPDesk\View\Resolver\DirResolver;
 class OptInPage implements Hookable

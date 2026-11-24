@@ -1,5 +1,5 @@
 <p class="autopay-blik-method-description">
-	<?php _e($params['description'], 'pay-wp'); ?>
+	<?php echo wp_kses_post( $params['description'] ); ?>
 </p>
 <label id="blik_code_label">
 	<input

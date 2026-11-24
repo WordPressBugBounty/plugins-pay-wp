@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit5c4f164fd8d37c01e38f9e06c6d6db9c
+class ComposerStaticInit2d9269485c6ba1b206c3815d7f223011
 {
     public static $prefixLengthsPsr4 = array (
         'W' =>
@@ -130,6 +130,7 @@ class ComposerStaticInit5c4f164fd8d37c01e38f9e06c6d6db9c
         'WPDesk\\GatewayWPPay\\BlueMediaApi\\Exception\\TransactionErrorException' => __DIR__ . '/../..' . '/src/BlueMediaApi/Exception/TransactionErrorException.php',
         'WPDesk\\GatewayWPPay\\BlueMediaApi\\Handlers\\APIHandler' => __DIR__ . '/../..' . '/src/BlueMediaApi/Handlers/APIHandler.php',
         'WPDesk\\GatewayWPPay\\BlueMediaApi\\Responses\\RPANResponse' => __DIR__ . '/../..' . '/src/BlueMediaApi/Responses/RPANResponse.php',
+        'WPDesk\\GatewayWPPay\\BlueMediaApi\\TransactionResponseLogger' => __DIR__ . '/../..' . '/src/BlueMediaApi/TransactionResponseLogger.php',
         'WPDesk\\GatewayWPPay\\Helpers\\ArrayFlattener' => __DIR__ . '/../..' . '/src/Helpers/ArrayFlattener.php',
         'WPDesk\\GatewayWPPay\\Helpers\\DataConverter' => __DIR__ . '/../..' . '/src/Helpers/DataConverter.php',
         'WPDesk\\GatewayWPPay\\Helpers\\ItnMessage' => __DIR__ . '/../..' . '/src/Helpers/ItnMessage.php',
@@ -287,6 +288,7 @@ class ComposerStaticInit5c4f164fd8d37c01e38f9e06c6d6db9c
         'WPPayVendor\\GuzzleHttp\\Promise\\PromisorInterface' => __DIR__ . '/../..' . '/vendor_prefixed/guzzlehttp/promises/src/PromisorInterface.php',
         'WPPayVendor\\GuzzleHttp\\Promise\\RejectedPromise' => __DIR__ . '/../..' . '/vendor_prefixed/guzzlehttp/promises/src/RejectedPromise.php',
         'WPPayVendor\\GuzzleHttp\\Promise\\RejectionException' => __DIR__ . '/../..' . '/vendor_prefixed/guzzlehttp/promises/src/RejectionException.php',
+        'WPPayVendor\\GuzzleHttp\\Promise\\State' => __DIR__ . '/../..' . '/vendor_prefixed/guzzlehttp/promises/src/State.php',
         'WPPayVendor\\GuzzleHttp\\Promise\\TaskQueue' => __DIR__ . '/../..' . '/vendor_prefixed/guzzlehttp/promises/src/TaskQueue.php',
         'WPPayVendor\\GuzzleHttp\\Promise\\TaskQueueInterface' => __DIR__ . '/../..' . '/vendor_prefixed/guzzlehttp/promises/src/TaskQueueInterface.php',
         'WPPayVendor\\GuzzleHttp\\Promise\\Utils' => __DIR__ . '/../..' . '/vendor_prefixed/guzzlehttp/promises/src/Utils.php',
@@ -991,6 +993,8 @@ class ComposerStaticInit5c4f164fd8d37c01e38f9e06c6d6db9c
         'WPPayVendor\\WPDesk\\Notice\\Factory' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-notice/src/WPDesk/Notice/Factory.php',
         'WPPayVendor\\WPDesk\\Notice\\Notice' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-notice/src/WPDesk/Notice/Notice.php',
         'WPPayVendor\\WPDesk\\Notice\\PermanentDismissibleNotice' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-notice/src/WPDesk/Notice/PermanentDismissibleNotice.php',
+        'WPPayVendor\\WPDesk\\Notice\\Plugin\\HookablePluginDependant' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-notice/src/WPDesk/Notice/Plugin/HookablePluginDependant.php',
+        'WPPayVendor\\WPDesk\\Notice\\Plugin\\PluginAccess' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-notice/src/WPDesk/Notice/Plugin/PluginAccess.php',
         'WPPayVendor\\WPDesk\\PluginBuilder\\BuildDirector\\LegacyBuildDirector' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-builder/src/BuildDirector/LegacyBuildDirector.php',
         'WPPayVendor\\WPDesk\\PluginBuilder\\Builder\\AbstractBuilder' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-builder/src/Builder/AbstractBuilder.php',
         'WPPayVendor\\WPDesk\\PluginBuilder\\Builder\\InfoActivationBuilder' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-builder/src/Builder/InfoActivationBuilder.php',
@@ -1024,6 +1028,9 @@ class ComposerStaticInit5c4f164fd8d37c01e38f9e06c6d6db9c
         'WPPayVendor\\WPDesk\\Plugin\\Flow\\Initialization\\Simple\\TrackerInstanceAsFilterTrait' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-plugin-flow-common/src/Initialization/TrackerInstanceAsFilterTrait.php',
         'WPPayVendor\\WPDesk\\Plugin\\Flow\\PluginBootstrap' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-plugin-flow-common/src/PluginBootstrap.php',
         'WPPayVendor\\WPDesk\\Tracker\\Assets' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/Tracker/Assets.php',
+        'WPPayVendor\\WPDesk\\Tracker\\Hookable' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/Tracker/Hookable.php',
+        'WPPayVendor\\WPDesk\\Tracker\\HookableCollection' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/Tracker/HookableCollection.php',
+        'WPPayVendor\\WPDesk\\Tracker\\HookableParent' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/Tracker/HookableParent.php',
         'WPPayVendor\\WPDesk\\Tracker\\OptInOptOut' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/Tracker/OptInOptOut.php',
         'WPPayVendor\\WPDesk\\Tracker\\OptInPage' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/Tracker/OptInPage.php',
         'WPPayVendor\\WPDesk\\Tracker\\OptOut' => __DIR__ . '/../..' . '/vendor_prefixed/wpdesk/wp-wpdesk-tracker/src/Tracker/OptOut.php',
@@ -1089,9 +1096,9 @@ class ComposerStaticInit5c4f164fd8d37c01e38f9e06c6d6db9c
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit5c4f164fd8d37c01e38f9e06c6d6db9c::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit5c4f164fd8d37c01e38f9e06c6d6db9c::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit5c4f164fd8d37c01e38f9e06c6d6db9c::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit2d9269485c6ba1b206c3815d7f223011::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit2d9269485c6ba1b206c3815d7f223011::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit2d9269485c6ba1b206c3815d7f223011::$classMap;
 
         }, null, ClassLoader::class);
     }
