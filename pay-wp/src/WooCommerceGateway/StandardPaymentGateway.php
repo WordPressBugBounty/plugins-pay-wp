@@ -284,6 +284,8 @@ final class StandardPaymentGateway extends \WC_Payment_Gateway {
 			) . '</p>';
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The generated payment form contains required HTML.
 			echo $form;
+		} catch ( \InvalidArgumentException $e ) {
+			esc_html_e( 'An error occurred while processing the payment. Please try again. If the error persists, please contact support.', 'pay-wp' );
 		} catch ( BlueMediaNoCredentilalsException $e ) {
 			esc_html_e(
 				'The payment method was not configured correctly and is not available.',

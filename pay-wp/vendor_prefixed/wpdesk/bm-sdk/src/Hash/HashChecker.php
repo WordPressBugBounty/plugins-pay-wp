@@ -13,6 +13,6 @@ final class HashChecker
             throw HashNotReturnedFromServerException::noHash();
         }
         $dataHash = HashGenerator::generateHash($data->toArray(), $configuration);
-        return $dataHash === $data->getHash();
+        return hash_equals($dataHash, $data->getHash());
     }
 }

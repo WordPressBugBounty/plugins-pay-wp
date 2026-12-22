@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'wpdesk/gateway-wp-pay',
-        'pretty_version' => '2.3.4',
-        'version' => '2.3.4.0',
-        'reference' => '1928bfcd2b81859e239634600c05e390e8f8062d',
+        'pretty_version' => '2.3.5',
+        'version' => '2.3.5.0',
+        'reference' => 'a7e93d65a18b61ce7cdb50e3868842286ec9a9c5',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -74,9 +74,9 @@
             'dev_requirement' => false,
         ),
         'wpdesk/gateway-wp-pay' => array(
-            'pretty_version' => '2.3.4',
-            'version' => '2.3.4.0',
-            'reference' => '1928bfcd2b81859e239634600c05e390e8f8062d',
+            'pretty_version' => '2.3.5',
+            'version' => '2.3.5.0',
+            'reference' => 'a7e93d65a18b61ce7cdb50e3868842286ec9a9c5',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

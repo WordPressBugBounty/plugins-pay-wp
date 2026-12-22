@@ -3,7 +3,7 @@ Contributors: wpdesk, dyszczo
 Tags: autopay, blue media, wp pay, płatności, blik
 Requires at least: 6.1
 Tested up to: 7.2
-Stable tag: 2.3.4
+Stable tag: 2.3.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -200,6 +200,8 @@ Dla większej elastyczności i możliwości wyboru przez klienta innych metod p�
 
 == Installation ==
 
+Wtyczka wymaga włączonych rozszerzeń PHP DOM i SimpleXML do weryfikacji powiadomień o płatnościach.
+
 1. Zainstaluj albo za pośrednictwem katalogu wtyczek WordPress.org, albo przesyłając pliki na swój serwer.
 2. Aktywuj wtyczkę poprzez menu „Wtyczki” w WordPressie.
 3. Przejdź do WooCommerce → Ustawienia → Płatności w panelu administracyjnym WordPressa i rozpocznij konfigurację metod płatności Autopay.
@@ -212,6 +214,12 @@ Zaktualizuj wtyczkę do najnowszej wersji w menu Wtyczki w WordPress lub w Kokpi
 Możesz też pobrać wtyczkę Autopay dla WooCommerce i wykonać aktualizację samodzielnie, np. przez FTP.
 
 == Changelog ==
+
+= 2.3.5 - 2026-12-22 =
+* Restricted recurring payment activations (RPAN) to verified notifications for matching subscription orders.
+* Prevented ambiguous signatures in payment redirect forms.
+* Strengthened signature verification for Autopay payment notifications (ITN).
+* Removed payment callback query parameters from debug logs.
 
 = 2.3.4 - 2026-12-07 =
 * Added support for WordPress 7.2

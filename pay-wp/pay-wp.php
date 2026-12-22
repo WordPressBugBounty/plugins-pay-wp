@@ -3,7 +3,7 @@
 	Plugin Name: Autopay for WooCommerce
 	Plugin URI: https://www.wpdesk.pl/sk/pay-wp-plugin
 	Description: Autopay online payments for WooCommerce. Pay quickly and securely with electronic transfer, BLIK, G-Pay, Apple Pay or credit card.
-	Version: 2.3.4
+	Version: 2.3.5
 	Author: WP Desk
 	Text Domain: pay-wp
 	Domain Path: /lang/
@@ -37,7 +37,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 
 /* THESE TWO VARIABLES CAN BE CHANGED AUTOMATICALLY */
-$plugin_version = '2.3.4';
+$plugin_version = '2.3.5';
 $plugin_release_timestamp = '2023-06-05 08:23';
 
 $plugin_name        = 'Autopay dla WooCommerce';
@@ -50,16 +50,22 @@ $plugin_dir  = __DIR__;
 
 define( $plugin_class_name, $plugin_version );
 
-$requirements = array(
+$requirements = [
 	'php'     => '7.4',
 	'wp'      => '6.1',
-	'plugins' => array(
-		array(
+	'modules' => [
+		[
+			'name'      => 'dom',
+			'nice_name' => 'DOM',
+		],
+	],
+	'plugins' => [
+		[
 			'name'      => 'woocommerce/woocommerce.php',
 			'nice_name' => 'WooCommerce',
-		),
-	),
-);
+		],
+	],
+];
 
 add_action( 'before_woocommerce_init', function () {
 	if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {

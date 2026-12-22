@@ -8,6 +8,7 @@ use WPDesk\GatewayWPPay\BlueMediaApi\Dto\TransactionError;
 use WPDesk\GatewayWPPay\BlueMediaApi\Dto\TransactionRefund;
 use WPDesk\GatewayWPPay\BlueMediaApi\Dto\TransactionRefundResponse;
 use WPDesk\GatewayWPPay\BlueMediaApi\Exception\TransactionErrorException;
+use WPDesk\GatewayWPPay\Helpers\SignedXml;
 use WPDesk\GatewayWPPay\Helpers\WalletPayment;
 use WPPayVendor\BlueMedia\Client;
 use WPPayVendor\BlueMedia\HttpClient\ValueObject\Response;
@@ -57,7 +58,7 @@ class BlueMediaClient {
 		return 'https://pay.bm.pl';
 	}
 
-	protected function get_wallet_api_address(): string {
+	protected function get_autopay_api_address(): string {
 		return 'https://pay.autopay.eu';
 	}
 
@@ -149,6 +150,12 @@ class BlueMediaClient {
 	 * @api
 	 */
 	public function getTransactionRedirect( array $transactionData ): Response {
+		// The SDK signs the service ID and form values with a literal pipe separator.
+		foreach ( array_merge( [ $this->serviceId ], $transactionData ) as $value ) {
+			if ( ! is_scalar( $value ) || false !== strpos( (string) $value, '|' ) ) {
+				throw new \InvalidArgumentException( 'Invalid payment form field.' );
+			}
+		}
 		WalletPayment::assert_can_start( $transactionData );
 
 		return $this->bm_vendor_client->getTransactionRedirect(
@@ -265,6 +272,69 @@ class BlueMediaClient {
 		return hash( $this->hashMode, $toHash );
 	}
 
+	public function verify_transaction_hash( array $parameters, string $hash ): bool {
+		return '' !== trim( $this->sharedKey ) && hash_equals( $this->hashTransactionParameters( $parameters ), $hash );
+	}
+
+	/**
+	 * Corroborate an already authenticated legacy RPAN against Autopay's transaction history.
+	 * The response signature covers all attempts in sequence (Autopay API, transactionStatus).
+	 */
+	public function confirms_recurring_transaction( array $expected ): bool {
+		$params         = [
+			'ServiceID' => $this->serviceId,
+			'OrderID'   => $expected['orderID'],
+		];
+		$params['Hash'] = $this->hashTransactionParameters( $params );
+		$response       = wp_remote_post(
+			$this->get_autopay_api_address() . '/webapi/transactionStatus',
+			[
+				'timeout'             => 10,
+				'redirection'         => 0,
+				'limit_response_size' => 65536,
+				'headers'             => [ 'BmHeader' => 'pay-bm' ],
+				'body'                => $params,
+			]
+		);
+		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return false;
+		}
+
+		$document = SignedXml::parse( wp_remote_retrieve_body( $response ), __DIR__ . '/../Helpers/transaction-status.xsd' );
+		if ( ! $document ) {
+			return false;
+		}
+		$list = simplexml_import_dom( $document );
+		if ( ! $list || (string) $list->serviceID !== $this->serviceId ) {
+			return false;
+		}
+
+		$values  = [ $this->serviceId ];
+		$matched = false;
+		foreach ( $list->transactions->transaction as $attempt ) {
+			foreach ( [ 'orderID', 'remoteID', 'amount', 'currency', 'gatewayID', 'paymentDate', 'paymentStatus', 'paymentStatusDetails' ] as $field ) {
+				$value = (string) $attempt->$field;
+				if ( '' !== $value ) {
+					$values[] = $value;
+				}
+			}
+			if ( (string) $attempt->orderID !== $expected['orderID'] ) {
+				return false;
+			}
+			if ( (string) $attempt->remoteID === $expected['remoteID'] ) {
+				if ( $matched || 'SUCCESS' !== (string) $attempt->paymentStatus
+					|| (string) $attempt->currency !== $expected['currency']
+					|| (string) $attempt->amount !== $expected['amount']
+					|| ( isset( $attempt->gatewayID ) && (string) $attempt->gatewayID !== $expected['gatewayID'] ) ) {
+					return false;
+				}
+				$matched = true;
+			}
+		}
+
+		return $matched && $this->verify_transaction_hash( $values, (string) $list->hash );
+	}
+
 	/**
 	 * Returns payway list.
 	 *
@@ -318,7 +388,7 @@ class BlueMediaClient {
 	}
 
 	/**
-	 * Checks id hash is valid.
+	 * Checks whether the signature is valid.
 	 *
 	 * @param SerializableInterface $data
 	 *
@@ -326,7 +396,7 @@ class BlueMediaClient {
 	 * @api
 	 */
 	public function checkHash( SerializableInterface $data ): bool {
-		return $this->bm_vendor_client->checkHash( $data );
+		return '' !== trim( $this->sharedKey ) && $this->bm_vendor_client->checkHash( $data );
 	}
 
 	/**
@@ -352,7 +422,7 @@ class BlueMediaClient {
 		];
 		$params['Hash'] = $this->hashTransactionParameters( $params );
 		$response       = wp_remote_post(
-			$this->get_wallet_api_address() . '/webapi/googlePayMerchantInfo',
+			$this->get_autopay_api_address() . '/webapi/googlePayMerchantInfo',
 			[
 				'timeout'                      => 20,
 				'redirection'                  => 0,
@@ -415,7 +485,7 @@ class BlueMediaClient {
 		// The installed SDK's transaction DTO drops PaymentToken; sign and send the documented fields directly.
 		$params['Hash'] = $this->hashTransactionParameters( $params );
 		$response       = wp_remote_post(
-			$this->get_wallet_api_address() . '/payment',
+			$this->get_autopay_api_address() . '/payment',
 			[
 				'timeout'                      => 25,
 				'redirection'                  => 0,
@@ -457,7 +527,7 @@ class BlueMediaClient {
 			$url = wp_parse_url( $data['redirecturl'] );
 			if ( ( $data['status'] ?? '' ) !== 'PENDING' || empty( $data['remoteID'] )
 				|| ( $url['scheme'] ?? '' ) !== 'https' || isset( $url['user'] ) || isset( $url['pass'] )
-				|| ( $url['host'] ?? '' ) !== wp_parse_url( $this->get_wallet_api_address(), PHP_URL_HOST )
+				|| ( $url['host'] ?? '' ) !== wp_parse_url( $this->get_autopay_api_address(), PHP_URL_HOST )
 				|| ( isset( $url['port'] ) && 443 !== $url['port'] ) ) {
 				throw new \RuntimeException( $message );
 			}

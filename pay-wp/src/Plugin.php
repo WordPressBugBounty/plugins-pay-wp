@@ -95,7 +95,7 @@ class Plugin extends AbstractPlugin implements LoggerAwareInterface, HookableCol
 	}
 
 	public function init_gateways() {
-		$api_handler = new APIHandler( $this->gateway_proxy->get_autopay_gateway(), $this->gateway_proxy->get_subscription_gateway(), $this->logger );
+		$api_handler = new APIHandler( $this->gateway_proxy->get_autopay_gateway(), $this->gateway_proxy->get_subscription_gateway() );
 
 		$this->client_factory->set_settings( $this->gateway_proxy->get_autopay_gateway() );
 

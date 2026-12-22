@@ -3,15 +3,62 @@
 namespace WPDesk\GatewayWPPay\Helpers;
 
 class RPANDecoder {
-	public function base64_to_array( string $encoded_data ): array {
+	// RPAN hash order, https://developers.autopay.pl/pdf?documentId=663, pp. 72–75.
+	private const FIELDS = [
+		'transaction'   => [
+			'orderID',
+			'remoteID',
+			'amount',
+			'currency',
+			'gatewayID',
+			'paymentDate',
+			'paymentStatus',
+			'paymentStatusDetails',
+			'startAmount',
+			'invoiceNumber',
+			'customerNumber',
+			'customerEmail',
+			'customerPhone',
+		],
+		'recurringData' => [ 'recurringAction', 'clientHash', 'expirationDate' ],
+		'cardData'      => [ 'index', 'validityYear', 'validityMonth', 'issuer', 'bin', 'mask' ],
+	];
 
-		try {
-			$decoded_data = base64_decode( $encoded_data );
-			$xml_data     = simplexml_load_string( $decoded_data );
-		} catch ( \Exception $e ) {
+	public function base64_to_array( string $encoded_data ): array {
+		if ( '' === $encoded_data || strlen( $encoded_data ) > 65536 ) {
+			return [];
+		}
+		$xml = base64_decode( $encoded_data, true );
+		$document = false === $xml ? null : SignedXml::parse( $xml, __DIR__ . '/rpan.xsd' );
+		if ( ! $document ) {
 			return [];
 		}
 
-		return DataConverter::simplexml_to_array( $xml_data );
+		$xpath = new \DOMXPath( $document );
+		$data  = [ 'serviceID' => $xpath->evaluate( 'string(/recurringActivation/serviceID)' ) ];
+		foreach ( self::FIELDS as $section => $fields ) {
+			foreach ( $fields as $field ) {
+				$value = $xpath->evaluate( "string(/recurringActivation/$section/$field)" );
+				if ( '' !== $value ) {
+					$data[ $section ][ $field ] = $value;
+				}
+			}
+		}
+		$data['hash'] = $xpath->evaluate( 'string(/recurringActivation/hash)' );
+
+		return $data;
+	}
+
+	public static function hash_parameters( array $data ): array {
+		$parameters = [ $data['serviceID'] ];
+		foreach ( self::FIELDS as $section => $fields ) {
+			foreach ( $fields as $field ) {
+				if ( isset( $data[ $section ][ $field ] ) ) {
+					$parameters[] = $data[ $section ][ $field ];
+				}
+			}
+		}
+
+		return $parameters;
 	}
 }

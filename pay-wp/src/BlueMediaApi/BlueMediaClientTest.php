@@ -6,7 +6,7 @@ class BlueMediaClientTest extends BlueMediaClient {
 
 	protected bool $sandbox = true;
 
-	protected function get_wallet_api_address(): string {
+	protected function get_autopay_api_address(): string {
 		return 'https://testpay.autopay.eu';
 	}
 

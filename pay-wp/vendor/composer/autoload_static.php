@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit2d9269485c6ba1b206c3815d7f223011
+class ComposerStaticInit7f502ef2a5a2ded447e2c13a27787cc8
 {
     public static $prefixLengthsPsr4 = array (
         'W' =>
@@ -127,6 +127,7 @@ class ComposerStaticInit2d9269485c6ba1b206c3815d7f223011
         'WPDesk\\GatewayWPPay\\BlueMediaApi\\Dto\\TransactionRefundResponse' => __DIR__ . '/../..' . '/src/BlueMediaApi/Dto/TransactionRefundResponse.php',
         'WPDesk\\GatewayWPPay\\BlueMediaApi\\Exception\\ApiException' => __DIR__ . '/../..' . '/src/BlueMediaApi/Exception/ApiException.php',
         'WPDesk\\GatewayWPPay\\BlueMediaApi\\Exception\\InvalidHashException' => __DIR__ . '/../..' . '/src/BlueMediaApi/Exception/InvalidHashException.php',
+        'WPDesk\\GatewayWPPay\\BlueMediaApi\\Exception\\RPANRejected' => __DIR__ . '/../..' . '/src/BlueMediaApi/Exception/RPANRejected.php',
         'WPDesk\\GatewayWPPay\\BlueMediaApi\\Exception\\TransactionErrorException' => __DIR__ . '/../..' . '/src/BlueMediaApi/Exception/TransactionErrorException.php',
         'WPDesk\\GatewayWPPay\\BlueMediaApi\\Handlers\\APIHandler' => __DIR__ . '/../..' . '/src/BlueMediaApi/Handlers/APIHandler.php',
         'WPDesk\\GatewayWPPay\\BlueMediaApi\\Responses\\RPANResponse' => __DIR__ . '/../..' . '/src/BlueMediaApi/Responses/RPANResponse.php',
@@ -135,6 +136,7 @@ class ComposerStaticInit2d9269485c6ba1b206c3815d7f223011
         'WPDesk\\GatewayWPPay\\Helpers\\DataConverter' => __DIR__ . '/../..' . '/src/Helpers/DataConverter.php',
         'WPDesk\\GatewayWPPay\\Helpers\\ItnMessage' => __DIR__ . '/../..' . '/src/Helpers/ItnMessage.php',
         'WPDesk\\GatewayWPPay\\Helpers\\RPANDecoder' => __DIR__ . '/../..' . '/src/Helpers/RPANDecoder.php',
+        'WPDesk\\GatewayWPPay\\Helpers\\SignedXml' => __DIR__ . '/../..' . '/src/Helpers/SignedXml.php',
         'WPDesk\\GatewayWPPay\\Helpers\\WalletPayment' => __DIR__ . '/../..' . '/src/Helpers/WalletPayment.php',
         'WPDesk\\GatewayWPPay\\Plugin' => __DIR__ . '/../..' . '/src/Plugin.php',
         'WPDesk\\GatewayWPPay\\WooCommerceGateway\\AbstractEmbedGateway' => __DIR__ . '/../..' . '/src/WooCommerceGateway/AbstractEmbedGateway.php',
@@ -1096,9 +1098,9 @@ class ComposerStaticInit2d9269485c6ba1b206c3815d7f223011
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit2d9269485c6ba1b206c3815d7f223011::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit2d9269485c6ba1b206c3815d7f223011::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit2d9269485c6ba1b206c3815d7f223011::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit7f502ef2a5a2ded447e2c13a27787cc8::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit7f502ef2a5a2ded447e2c13a27787cc8::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit7f502ef2a5a2ded447e2c13a27787cc8::$classMap;
 
         }, null, ClassLoader::class);
     }

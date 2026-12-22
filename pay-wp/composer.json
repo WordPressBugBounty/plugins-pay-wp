@@ -29,6 +29,7 @@
 		"psr/container": "^1",
 		"psr/log": "^1",
 		"wpdesk/wp-wpdesk-helper-override": "^1.1.0",
+		"ext-dom": "*",
 		"ext-json": "*",
 		"ext-simplexml": "*",
 		"doctrine/annotations": "2.0.1"
@@ -38,7 +39,7 @@
 		"php-stubs/woocommerce-stubs": "^5.2",
 		"phpunit/phpunit": "^9",
 		"wp-cli/wp-cli-bundle": "2.11.0",
-		"wpdesk/bm-sdk": "^3.2",
+		"wpdesk/bm-sdk": "^3.2.7",
 		"wpdesk/ltv-dashboard-widget": "^1.5",
 		"wpdesk/wp-code-sniffer": "^1.3",
 		"wpdesk/wp-codeception": "^3",
@@ -88,6 +89,6 @@
 			"url": "https://gitlab.wpdesk.dev/api/v4/group/wpdesk/-/packages/composer/"
 		}
 	},
-	"version": "2.3.4",
+	"version": "2.3.5",
 	"type": "wordpress-plugin"
 }

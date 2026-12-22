@@ -4,7 +4,6 @@ namespace WPDesk\GatewayWPPay\BlueMediaApi\Handlers;
 
 use WPDesk\GatewayWPPay\WooCommerceGateway\StandardPaymentGateway;
 use WPDesk\GatewayWPPay\WooCommerceGateway\SubscriptionGateway;
-use WPPayVendor\Psr\Log\LoggerInterface;
 use WPPayVendor\WPDesk\PluginBuilder\Plugin\Hookable;
 
 class APIHandler implements Hookable {
@@ -18,12 +17,9 @@ class APIHandler implements Hookable {
 
 	private SubscriptionGateway $subscription_gateway;
 
-	private LoggerInterface $logger;
-
-	public function __construct( StandardPaymentGateway $standard_payment_gateway, SubscriptionGateway $subscription_gateway, LoggerInterface $logger ) {
+	public function __construct( StandardPaymentGateway $standard_payment_gateway, SubscriptionGateway $subscription_gateway ) {
 		$this->standard_payment_gateway = $standard_payment_gateway;
 		$this->subscription_gateway     = $subscription_gateway;
-		$this->logger                   = $logger;
 	}
 
 	public function hooks() {
@@ -32,7 +28,6 @@ class APIHandler implements Hookable {
 
 	public function check_autopay_response() {
 		$type = sanitize_text_field( wp_unslash( $_GET[ self::TYPE_KEY ] ?? '' ) );
-		$this->logger->debug( print_r( $_GET, true ) );
 
 		switch ( $type ) {
 			case self::ITN_TYPE:

@@ -4,8 +4,8 @@ namespace WPDesk\GatewayWPPay\WooCommerceGateway;
 
 use WPDesk\GatewayWPPay\BlueMediaApi\BlueMediaClient;
 use WPDesk\GatewayWPPay\BlueMediaApi\BlueMediaClientFactory;
+use WPDesk\GatewayWPPay\BlueMediaApi\Exception\RPANRejected;
 use WPDesk\GatewayWPPay\BlueMediaApi\Responses\RPANResponse;
-use WPDesk\GatewayWPPay\Helpers\ArrayFlattener;
 use WPDesk\GatewayWPPay\Helpers\RPANDecoder;
 use WPPayVendor\Psr\Log\LoggerInterface;
 
@@ -16,6 +16,7 @@ class SubscriptionGateway extends AbstractEmbedGateway {
 
 	const ID = 'wppay_recurring';
 
+	private const ORDER_META_KEY_RPAN_PENDING     = '_autopay_rpan_pending';
 	private const ORDER_META_KEY_RPAN             = '_autopay_rpan_value';
 	private const ORDER_META_KEY_RPAN_CLIENT_HASH = '_autopay_rpan_client_hash';
 
@@ -32,14 +33,8 @@ class SubscriptionGateway extends AbstractEmbedGateway {
 	private const TRANSACTION_DATA_REASON_KEY      = 'reason';
 	private const TRANSACTION_DATA_REDIRECTURL_KEY = 'redirecturl';
 
-	private const RPAN_CLIENTHASH_KEY            = 'clientHash';
-	private const RPAN_RECURRING_KEY             = 'recurring';
-	private const RPAN_TRANSACTION_KEY           = 'transaction';
-	private const RPAN_RECURRINGDATA_KEY         = 'recurringData';
-	private const RPAN_PAYMENTSTATUS_KEY         = 'paymentStatus';
-	private const RPAN_ORDERID_KEY               = 'orderID';
-	private const RPAN_SUCCESSFUL_PAYMENT_STATUS = 'SUCCESS';
-	private const RPAN_CONFIRM                   = 'CONFIRMED';
+	private const RPAN_CONFIRM = 'CONFIRMED';
+	private const RPAN_CUTOVER = 'wppay_rpan_pending_since';
 
 	private string $plugin_url;
 
@@ -82,6 +77,11 @@ class SubscriptionGateway extends AbstractEmbedGateway {
 
 	public function hooks(): void {
 		parent::hooks();
+		// Record the first run with pending metadata once, before checkout or callbacks.
+		if ( false === get_option( self::RPAN_CUTOVER ) ) {
+			add_option( self::RPAN_CUTOVER, time() );
+		}
+
 		add_action(
 			'woocommerce_scheduled_subscription_payment_' . $this->id,
 			[
@@ -98,16 +98,26 @@ class SubscriptionGateway extends AbstractEmbedGateway {
 		$order  = wc_get_order( $order_id );
 		$client = $this->client_factory->get_client( $order->get_currency() );
 
-		$transaction_data = $this->get_transaction_data( $order, self::ACCEPTANCE_STATE_INIT_SUBSCRIPTION, self::RECURRING_ACTION_INIT_WITH_PAYMENT );
-
-		if ( $order->get_total() == 0 ) {
-			$transaction_data = $this->get_transaction_data( $order, self::ACCEPTANCE_STATE_INIT_SUBSCRIPTION, self::RECURRING_ACTION_INIT_WITH_REFUND );
-		}
+		$action           = 0.0 === (float) $order->get_total() ? self::RECURRING_ACTION_INIT_WITH_REFUND : self::RECURRING_ACTION_INIT_WITH_PAYMENT;
+		$transaction_data = $this->get_transaction_data( $order, self::ACCEPTANCE_STATE_INIT_SUBSCRIPTION, $action );
 
 		$response = $client->do_recurring_transaction_init( $transaction_data );
 		$data     = $response->getData();
 
-		if ( isset( $data[ self::TRANSACTION_DATA_REDIRECTURL_KEY ] ) ) {
+		if ( ! empty( $data[ self::TRANSACTION_DATA_REDIRECTURL_KEY ] ) ) {
+			// ITN may mark the order paid before the activation notification arrives.
+			$order->update_meta_data(
+				self::ORDER_META_KEY_RPAN_PENDING,
+				[
+					'serviceID'       => $client->get_service_id(),
+					'remoteID'        => $data['remoteID'] ?? null,
+					'amount'          => $transaction_data['Amount'],
+					'currency'        => $transaction_data['Currency'],
+					'recurringAction' => $transaction_data['RecurringAction'],
+				]
+			);
+			$order->save_meta_data();
+
 			return [
 				'result'   => 'success',
 				'redirect' => $data[ self::TRANSACTION_DATA_REDIRECTURL_KEY ],
@@ -141,48 +151,139 @@ class SubscriptionGateway extends AbstractEmbedGateway {
 		$client->do_recurring_transaction_init( $transaction_data );
 	}
 
-	public function process_rpan() {
-		$rpan_responder = new RPANResponse();
+	public function process_rpan(): void {
+		$responder = new RPANResponse();
+		try {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Preserve the signed Base64 payload for strict decoding and verification.
+			$payload = $_POST['recurring'] ?? '';
+			$data    = is_string( $payload ) ? ( new RPANDecoder() )->base64_to_array( $payload ) : [];
+			if ( ! $data ) {
+				throw new RPANRejected( 'invalid_payload' );
+			}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Autopay callback data is verified by the callback handler; a browser nonce is unavailable.
-		if ( ! isset( $_POST[ self::RPAN_RECURRING_KEY ] ) ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Autopay callback data is verified by the callback handler; a browser nonce is unavailable.
-			$this->logger->log( 'debug', 'No recurring data ' . print_r( $_POST, true ) );
-			$rpan_responder->respond_with_failure( 'No recurring data' );
+			$transaction = $data['transaction'];
+			if ( ! $this->client_factory->has_credentials( $transaction['currency'] ) ) {
+				throw new RPANRejected( 'missing_credentials' );
+			}
+			$client = $this->client_factory->get_client( $transaction['currency'] );
+			if ( $data['serviceID'] !== $client->get_service_id() ) {
+				throw new RPANRejected( 'service_mismatch' );
+			}
+			if ( ! $client->verify_transaction_hash( RPANDecoder::hash_parameters( $data ), $data['hash'] ) ) {
+				throw new RPANRejected( 'invalid_signature' );
+			}
+
+			$order = wc_get_order( (int) $transaction['orderID'] );
+			if ( ! $order instanceof \WC_Order || (string) $order->get_id() !== $transaction['orderID'] ) {
+				throw new RPANRejected( 'order_not_found' );
+			}
+			$this->record_activation( $order, $data, $client );
+
+			$client_hash = $data['recurringData']['clientHash'];
+			// The schema restricts both IDs to single fields, so this always signs exactly three values.
+			$response_hash = $client->hashTransactionParameters( [ $data['serviceID'], $client_hash, self::RPAN_CONFIRM ] );
+		} catch ( \Throwable $exception ) {
+			$reason = $exception instanceof RPANRejected ? $exception->getMessage() : 'internal_error';
+			$this->logger->warning( 'RPAN rejected.', [ 'reason' => $reason ] );
+			$responder->respond_with_failure( 'Invalid RPAN.' );
+			return;
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Autopay callback data is verified by the callback handler; a browser nonce is unavailable.
-		$data = ( new RPANDecoder() )->base64_to_array( sanitize_text_field( $_POST[ self::RPAN_RECURRING_KEY ] ) );
+		$responder->respond_with_success( $data['serviceID'], $client_hash, $response_hash, self::RPAN_CONFIRM );
+	}
 
-		if ( ! isset( $data[ self::RPAN_TRANSACTION_KEY ][ self::RPAN_PAYMENTSTATUS_KEY ] ) || $data[ self::RPAN_TRANSACTION_KEY ][ self::RPAN_PAYMENTSTATUS_KEY ] !== self::RPAN_SUCCESSFUL_PAYMENT_STATUS ) {
-			$this->logger->log( 'debug', 'Payment status is not success ' . print_r( $data, true ) );
-			$rpan_responder->respond_with_failure( 'Payment status is not success' );
+	private function record_activation( \WC_Order $order, array $data, BlueMediaClient $client ): void {
+		$transaction = $data['transaction'];
+		$client_hash = $data['recurringData']['clientHash'];
+		if ( self::ID !== $order->get_payment_method() ) {
+			throw new RPANRejected( 'wrong_gateway' );
+		}
+		if ( $order->get_currency() !== $transaction['currency'] ) {
+			throw new RPANRejected( 'currency_mismatch' );
+		}
+		if ( ! function_exists( 'wcs_order_contains_subscription' ) || ! wcs_order_contains_subscription( $order, 'any' ) ) {
+			throw new RPANRejected( 'subscription_missing' );
 		}
 
-		$order_id = $data[ self::RPAN_TRANSACTION_KEY ][ self::RPAN_ORDERID_KEY ];
-		$order    = wc_get_order( $order_id );
-		$client   = $this->client_factory->get_client( $order->get_currency() );
-
-		if ( ! $this->is_response_valid( $data, $client ) ) {
-			$this->logger->log( 'debug', 'Response is not valid ' . print_r( $data, true ) );
-			$rpan_responder->respond_with_failure( 'Response is not valid' );
+		$stored      = $order->get_meta( self::ORDER_META_KEY_RPAN );
+		$stored_hash = $order->get_meta( self::ORDER_META_KEY_RPAN_CLIENT_HASH );
+		if ( '' !== $stored || '' !== $stored_hash ) {
+			// A lost acknowledgement must not cause another write, note or token replacement.
+			if ( $stored === $data && $stored_hash === $client_hash ) {
+				return;
+			}
+			throw new RPANRejected( 'activation_conflict' );
+		}
+		if ( $order->has_status( [ 'cancelled', 'refunded', 'trash' ] ) ) {
+			throw new RPANRejected( 'invalid_order_status' );
 		}
 
-		$response_hash = $client->hashTransactionParameters(
-			[
-				$client->get_service_id(),
-				$data[ self::RPAN_RECURRINGDATA_KEY ][ self::RPAN_CLIENTHASH_KEY ],
-				self::RPAN_CONFIRM,
-			]
-		);
+		$pending = $order->get_meta( self::ORDER_META_KEY_RPAN_PENDING );
+		if ( '' === $pending ) {
+			$this->validate_legacy_activation( $order, $data, $client );
+		} elseif ( is_array( $pending ) ) {
+			$this->validate_pending_activation( $pending, $data );
+		} else {
+			throw new RPANRejected( 'invalid_pending_state' );
+		}
 
 		$order->update_meta_data( self::ORDER_META_KEY_RPAN, $data );
-		$order->update_meta_data( self::ORDER_META_KEY_RPAN_CLIENT_HASH, $data[ self::RPAN_RECURRINGDATA_KEY ][ self::RPAN_CLIENTHASH_KEY ] );
-		$order->save();
+		$order->update_meta_data( self::ORDER_META_KEY_RPAN_CLIENT_HASH, $client_hash );
+		$order->delete_meta_data( self::ORDER_META_KEY_RPAN_PENDING );
+		$order->save_meta_data();
+		$order->add_order_note( __( 'Subscription renewal successfully completed', 'pay-wp' ) );
+	}
 
-		$order->add_order_note( __( 'Subscription renewal successfully completed', 'pay-wp' ) );//TODO: Subscription note.
+	private function validate_pending_activation( array $pending, array $data ): void {
+		$transaction = $data['transaction'];
+		if ( ( $pending['serviceID'] ?? null ) !== $data['serviceID'] ) {
+			throw new RPANRejected( 'pending_service_mismatch' );
+		}
+		if ( ( $pending['currency'] ?? null ) !== $transaction['currency'] ) {
+			throw new RPANRejected( 'pending_currency_mismatch' );
+		}
+		if ( ( $pending['amount'] ?? null ) !== ( $transaction['startAmount'] ?? $transaction['amount'] ) ) {
+			throw new RPANRejected( 'amount_mismatch' );
+		}
+		if ( isset( $pending['remoteID'] ) && $pending['remoteID'] !== $transaction['remoteID'] ) {
+			throw new RPANRejected( 'transaction_mismatch' );
+		}
+		if ( isset( $data['recurringData']['recurringAction'] ) && ( $pending['recurringAction'] ?? null ) !== $data['recurringData']['recurringAction'] ) {
+			throw new RPANRejected( 'action_mismatch' );
+		}
+	}
 
-		$rpan_responder->respond_with_success( $client->get_service_id(), $data[ self::RPAN_RECURRINGDATA_KEY ][ self::RPAN_CLIENTHASH_KEY ], $response_hash, self::RPAN_CONFIRM );
+	private function validate_legacy_activation( \WC_Order $order, array $data, BlueMediaClient $client ): void {
+		// Creation and cutover timestamps have only second precision. Only later orders are unambiguous.
+		$cutover = (int) get_option( self::RPAN_CUTOVER );
+		$created = $order->get_date_created();
+		if ( ! $created || $cutover <= 0 || $cutover > time() || $created->getTimestamp() > $cutover ) {
+			throw new RPANRejected( 'missing_pending_state' );
+		}
+		if ( ! wcs_order_contains_subscription( $order, 'parent' ) ) {
+			throw new RPANRejected( 'not_parent_order' );
+		}
+
+		$remote_id = (string) $order->get_transaction_id();
+		if ( '' === $remote_id && ! $order->has_status( [ 'pending', 'on-hold', 'failed' ] ) ) {
+			throw new RPANRejected( 'missing_transaction' );
+		}
+		if ( '' !== $remote_id && $remote_id !== $data['transaction']['remoteID'] ) {
+			throw new RPANRejected( 'transaction_mismatch' );
+		}
+
+		$refund = 0.0 === (float) $order->get_total();
+		$action = $refund ? self::RECURRING_ACTION_INIT_WITH_REFUND : self::RECURRING_ACTION_INIT_WITH_PAYMENT;
+		if ( isset( $data['recurringData']['recurringAction'] ) && $data['recurringData']['recurringAction'] !== $action ) {
+			throw new RPANRejected( 'action_mismatch' );
+		}
+		// 2.3.4 did not persist the filtered amount. Never replay a checkout filter during a callback.
+		$transaction = $data['transaction'];
+		$amount      = number_format( $refund ? self::MINIMAL_ALLOWED_AMOUNT : (float) $order->get_total(), 2, '.', '' );
+		if ( $amount !== ( $transaction['startAmount'] ?? $transaction['amount'] )
+			&& ( $refund || ! $client->confirms_recurring_transaction( $transaction ) ) ) {
+			throw new RPANRejected( 'amount_mismatch' );
+		}
 	}
 
 	public function process_refund( $order_id, $amount = null, $reason = '' ) {
@@ -210,10 +311,18 @@ class SubscriptionGateway extends AbstractEmbedGateway {
 		return $refund_response;
 	}
 
+	private function get_transaction_amount( \WC_Order $order, string $action ): string {
+		$amount = self::RECURRING_ACTION_INIT_WITH_REFUND === $action
+			? self::MINIMAL_ALLOWED_AMOUNT
+			: apply_filters( 'wp_pay\payment\amount', number_format( $order->get_total(), 2, '.', '' ), $order );
+
+		return number_format( $amount, 2, '.', '' );
+	}
+
 	private function get_transaction_data( $order, string $acceptanceState, string $recurringAction ) {
 		return [
 			'OrderID'                  => $order->get_id(),
-			'Amount'                   => $recurringAction === self::RECURRING_ACTION_INIT_WITH_REFUND ? self::MINIMAL_ALLOWED_AMOUNT : apply_filters( 'wp_pay\payment\amount', number_format( $order->get_total(), 2, '.', '' ), $order ),
+			'Amount'                   => $this->get_transaction_amount( $order, $recurringAction ),
 			'Description'              => apply_filters( 'wp_pay\payment\description', __( 'Autopay transaction', 'pay-wp' ), $order, $this ),
 			'GatewayID'                => self::AUTOPAY_RECURRING_GATEWAY_ID,
 			'Currency'                 => $order->get_currency(),
@@ -255,16 +364,5 @@ class SubscriptionGateway extends AbstractEmbedGateway {
 		}
 
 		return $parent_subscription;
-	}
-
-	private function is_response_valid( array $data, BlueMediaClient $client ): bool {
-		$response_service_id = $data['serviceID'];
-		$client_service_id   = $client->get_service_id();
-
-		$authentication_data = $data;
-		unset( $authentication_data['hash'] );
-		$authentication_hash = $client->hashTransactionParameters( ArrayFlattener::flatten_array( $authentication_data ) );
-
-		return ( $response_service_id === $client_service_id ) && ( $data['hash'] === $authentication_hash );
 	}
 }
